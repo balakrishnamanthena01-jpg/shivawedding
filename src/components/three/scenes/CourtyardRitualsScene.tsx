@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useLoader } from "@react-three/fiber";
 import { TextureLoader } from "three";
@@ -13,6 +13,25 @@ import {
 } from "../procedural-textures";
 import { useJourney } from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
+
+function FallbackShrinePortrait() {
+  return (
+    <mesh position={[0, 2.1, 0.1]}>
+      <planeGeometry args={[1.45, 1.95]} />
+      <meshStandardMaterial color="#422a1d" roughness={0.65} />
+    </mesh>
+  );
+}
+
+function ShrinePortrait() {
+  const portraitTex = useLoader(TextureLoader, "/images/story/story-4.webp");
+  return (
+    <mesh position={[0, 2.1, 0.1]}>
+      <planeGeometry args={[1.45, 1.95]} />
+      <meshStandardMaterial map={portraitTex} roughness={0.45} />
+    </mesh>
+  );
+}
 
 export function CourtyardRitualsScene() {
   const {
@@ -37,12 +56,27 @@ export function CourtyardRitualsScene() {
   const agalFlamesRef = useRef<THREE.InstancedMesh>(null);
   const agalBowlsRef = useRef<THREE.InstancedMesh>(null);
   const petalMeshRef = useRef<THREE.InstancedMesh>(null);
+  const [ritualTexturesArmed, setRitualTexturesArmed] = useState(false);
+  const [blessingsTextureArmed, setBlessingsTextureArmed] = useState(false);
+  const ritualArmedRef = useRef(false);
+  const blessingsArmedRef = useRef(false);
 
-  const portraitTex = useLoader(TextureLoader, "/images/story/story-4.webp");
-  const bananaTex = useMemo(() => getBananaLeafTexture(), []);
-  const woodTex = useMemo(() => getWoodTableTexture(), []);
-  const tierTex = useMemo(() => getGopuramTierTexture(), []);
-  const stripeTex = useMemo(() => getStripedWallTexture(6), []);
+  const bananaTex = useMemo(
+    () => (ritualTexturesArmed ? getBananaLeafTexture() : undefined),
+    [ritualTexturesArmed]
+  );
+  const woodTex = useMemo(
+    () => (ritualTexturesArmed ? getWoodTableTexture() : undefined),
+    [ritualTexturesArmed]
+  );
+  const tierTex = useMemo(
+    () => (ritualTexturesArmed ? getGopuramTierTexture() : undefined),
+    [ritualTexturesArmed]
+  );
+  const stripeTex = useMemo(
+    () => (ritualTexturesArmed ? getStripedWallTexture(6) : undefined),
+    [ritualTexturesArmed]
+  );
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const autoLightTimerRef = useRef<number>(0);
@@ -96,6 +130,14 @@ export function CourtyardRitualsScene() {
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
     const p = progressRef.current;
+    if (!ritualArmedRef.current && p >= 3.8) {
+      ritualArmedRef.current = true;
+      setRitualTexturesArmed(true);
+    }
+    if (!blessingsArmedRef.current && p >= 7.0) {
+      blessingsArmedRef.current = true;
+      setBlessingsTextureArmed(true);
+    }
     groupRef.current.visible = p > 4.4;
     if (!groupRef.current.visible) return;
 
@@ -318,21 +360,37 @@ export function CourtyardRitualsScene() {
           {/* Mini Striped Compound Walls */}
           <mesh position={[0, 0.26, 0.85]}>
             <boxGeometry args={[2.0, 0.28, 0.08]} />
-            <meshStandardMaterial map={stripeTex} />
+            <meshStandardMaterial
+              key={ritualTexturesArmed ? "stripe-1-armed" : "stripe-1-base"}
+              map={stripeTex}
+              color={stripeTex ? "#ffffff" : "#9b221e"}
+            />
           </mesh>
           <mesh position={[-0.96, 0.26, 0]}>
             <boxGeometry args={[0.08, 0.28, 1.7]} />
-            <meshStandardMaterial map={stripeTex} />
+            <meshStandardMaterial
+              key={ritualTexturesArmed ? "stripe-2-armed" : "stripe-2-base"}
+              map={stripeTex}
+              color={stripeTex ? "#ffffff" : "#9b221e"}
+            />
           </mesh>
           <mesh position={[0.96, 0.26, 0]}>
             <boxGeometry args={[0.08, 0.28, 1.7]} />
-            <meshStandardMaterial map={stripeTex} />
+            <meshStandardMaterial
+              key={ritualTexturesArmed ? "stripe-3-armed" : "stripe-3-base"}
+              map={stripeTex}
+              color={stripeTex ? "#ffffff" : "#9b221e"}
+            />
           </mesh>
           {/* Mini Gopuram */}
           {[0, 1, 2, 3].map((tier) => (
             <mesh key={tier} position={[-0.45, 0.32 + tier * 0.34, -0.35]}>
               <boxGeometry args={[0.76 - tier * 0.12, 0.32, 0.56 - tier * 0.08]} />
-              <meshStandardMaterial map={tierTex} />
+              <meshStandardMaterial
+                key={ritualTexturesArmed ? `tier-${tier}-armed` : `tier-${tier}-base`}
+                map={tierTex}
+                color={tierTex ? "#ffffff" : "#b99c7b"}
+              />
             </mesh>
           ))}
           {/* Mini Kalyana Mandapam Hall */}
@@ -359,7 +417,12 @@ export function CourtyardRitualsScene() {
         {/* Timber Table */}
         <mesh position={[0, 0.55, 0]}>
           <boxGeometry args={[4.4, 1.1, 2.5]} />
-          <meshStandardMaterial map={woodTex} roughness={0.55} />
+          <meshStandardMaterial
+            key={ritualTexturesArmed ? "wood-armed" : "wood-base"}
+            map={woodTex}
+            color={woodTex ? "#ffffff" : "#4d2312"}
+            roughness={0.55}
+          />
         </mesh>
 
         {/* Brass Water Tumbler */}
@@ -379,7 +442,12 @@ export function CourtyardRitualsScene() {
           }}
         >
           <planeGeometry args={[2.95, 1.48]} />
-          <meshStandardMaterial map={bananaTex} roughness={0.48} />
+          <meshStandardMaterial
+            key={ritualTexturesArmed ? "banana-armed" : "banana-base"}
+            map={bananaTex}
+            color={bananaTex ? "#ffffff" : "#5a8e36"}
+            roughness={0.48}
+          />
         </mesh>
 
         {/* Served Dishes */}
@@ -518,10 +586,13 @@ export function CourtyardRitualsScene() {
             <boxGeometry args={[1.65, 2.15, 0.08]} />
             <meshStandardMaterial color="#dfb056" metalness={0.82} roughness={0.28} />
           </mesh>
-          <mesh position={[0, 2.1, 0.1]}>
-            <planeGeometry args={[1.45, 1.95]} />
-            <meshStandardMaterial map={portraitTex} roughness={0.45} />
-          </mesh>
+          {blessingsTextureArmed ? (
+            <Suspense fallback={<FallbackShrinePortrait />}>
+              <ShrinePortrait />
+            </Suspense>
+          ) : (
+            <FallbackShrinePortrait />
+          )}
           <pointLight position={[0, 2.5, 1.4]} color="#ffd08a" intensity={9} distance={9} />
         </group>
 

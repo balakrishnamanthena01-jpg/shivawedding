@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useLoader } from "@react-three/fiber";
 import { TextureLoader } from "three";
@@ -9,18 +9,38 @@ import { getStoneFloorTexture } from "../procedural-textures";
 import { useJourney } from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
 
+function FallbackPhotoSurface() {
+  return (
+    <mesh position={[0, 0, 0.046]}>
+      <planeGeometry args={[1.82, 1.32]} />
+      <meshStandardMaterial color="#422a1d" roughness={0.65} />
+    </mesh>
+  );
+}
+
+function PhotoSurface({ photoUrl }: { photoUrl: string }) {
+  const tex = useLoader(TextureLoader, photoUrl);
+  return (
+    <mesh position={[0, 0, 0.046]}>
+      <planeGeometry args={[1.82, 1.32]} />
+      <meshStandardMaterial map={tex} roughness={0.45} />
+    </mesh>
+  );
+}
+
 function HangingPhotoFrame({
   photoUrl,
   position,
   index,
+  texturesArmed,
   onSelect,
 }: {
   photoUrl: string;
   position: [number, number, number];
   index: number;
+  texturesArmed: boolean;
   onSelect: (idx: number) => void;
 }) {
-  const tex = useLoader(TextureLoader, photoUrl);
   const frameRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const swayOffset = useRef(0);
@@ -79,10 +99,13 @@ function HangingPhotoFrame({
           />
         </mesh>
         {/* Photo plane */}
-        <mesh position={[0, 0, 0.046]}>
-          <planeGeometry args={[1.82, 1.32]} />
-          <meshStandardMaterial map={tex} roughness={0.45} />
-        </mesh>
+        {texturesArmed ? (
+          <Suspense fallback={<FallbackPhotoSurface />}>
+            <PhotoSurface photoUrl={photoUrl} />
+          </Suspense>
+        ) : (
+          <FallbackPhotoSurface />
+        )}
       </group>
     </group>
   );
@@ -91,12 +114,21 @@ function HangingPhotoFrame({
 export function CourtyardStoryScene() {
   const { progressRef, openGallery, setCurrentStoryMoment } = useJourney();
   const groupRef = useRef<THREE.Group>(null);
-  const stoneTex = useMemo(() => getStoneFloorTexture(14, 24), []);
+  const [storyTexturesArmed, setStoryTexturesArmed] = useState(false);
+  const storyArmedRef = useRef(false);
+  const stoneTex = useMemo(
+    () => (storyTexturesArmed ? getStoneFloorTexture(14, 24) : undefined),
+    [storyTexturesArmed]
+  );
   const lastMomentRef = useRef<number>(-1);
 
   useFrame(() => {
     if (!groupRef.current) return;
     const p = progressRef.current;
+    if (!storyArmedRef.current && p >= 1.5) {
+      storyArmedRef.current = true;
+      setStoryTexturesArmed(true);
+    }
     // Courtyard architecture spans chapters 4..12 (-34 to -168)
     groupRef.current.visible = p > 2.8;
 
@@ -139,7 +171,12 @@ export function CourtyardStoryScene() {
       {/* Main Temple Courtyard Stone Floor (z = -34 to -170) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -102]} receiveShadow>
         <planeGeometry args={[46, 140]} />
-        <meshStandardMaterial map={stoneTex} roughness={0.85} />
+        <meshStandardMaterial
+          key={storyTexturesArmed ? "courtyard-stone-armed" : "courtyard-stone-base"}
+          map={stoneTex}
+          color={stoneTex ? "#ffffff" : "#6c5746"}
+          roughness={0.85}
+        />
       </mesh>
 
       {/* Left & Right Colonnaded Courtyard Walls */}
@@ -183,6 +220,7 @@ export function CourtyardStoryScene() {
             photoUrl={m.photo}
             position={framePositions[idx]}
             index={idx}
+            texturesArmed={storyTexturesArmed}
             onSelect={openGallery}
           />
         ))}

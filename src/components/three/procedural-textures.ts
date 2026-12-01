@@ -3,6 +3,15 @@
 import * as THREE from "three";
 
 const cache = new Map<string, THREE.CanvasTexture>();
+const canvasCache = new Map<string, HTMLCanvasElement>();
+
+function cachedCanvas(key: string, builder: () => HTMLCanvasElement): HTMLCanvasElement {
+  const existing = canvasCache.get(key);
+  if (existing) return existing;
+  const c = builder();
+  canvasCache.set(key, c);
+  return c;
+}
 
 function cached(key: string, builder: () => HTMLCanvasElement, repeat?: [number, number]): THREE.CanvasTexture {
   const existing = cache.get(key);
@@ -23,33 +32,34 @@ function cached(key: string, builder: () => HTMLCanvasElement, repeat?: [number,
 export function getStoneFloorTexture(repeatX = 12, repeatY = 12): THREE.CanvasTexture {
   return cached(
     `stone-${repeatX}-${repeatY}`,
-    () => {
-      const c = document.createElement("canvas");
-      c.width = 512;
-      c.height = 512;
-      const ctx = c.getContext("2d")!;
-      ctx.fillStyle = "#6c5746";
-      ctx.fillRect(0, 0, 512, 512);
+    () =>
+      cachedCanvas("stone-base", () => {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = "#6c5746";
+        ctx.fillRect(0, 0, 512, 512);
 
-      const cells = 4;
-      const cell = 512 / cells;
-      for (let y = 0; y < cells; y++) {
-        for (let x = 0; x < cells; x++) {
-          const shade = 92 + ((x * 7 + y * 13) % 24);
-          ctx.fillStyle = `rgb(${shade + 14}, ${shade - 4}, ${shade - 18})`;
-          ctx.fillRect(x * cell + 3, y * cell + 3, cell - 6, cell - 6);
+        const cells = 4;
+        const cell = 512 / cells;
+        for (let y = 0; y < cells; y++) {
+          for (let x = 0; x < cells; x++) {
+            const shade = 92 + ((x * 7 + y * 13) % 24);
+            ctx.fillStyle = `rgb(${shade + 14}, ${shade - 4}, ${shade - 18})`;
+            ctx.fillRect(x * cell + 3, y * cell + 3, cell - 6, cell - 6);
+          }
         }
-      }
 
-      // Subtle stone grain
-      for (let i = 0; i < 2400; i++) {
-        const rx = (i * 73) % 512;
-        const ry = (i * 137) % 512;
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,240,220,0.04)" : "rgba(20,10,5,0.06)";
-        ctx.fillRect(rx, ry, 2, 2);
-      }
-      return c;
-    },
+        // Subtle stone grain
+        for (let i = 0; i < 2400; i++) {
+          const rx = (i * 73) % 512;
+          const ry = (i * 137) % 512;
+          ctx.fillStyle = i % 2 === 0 ? "rgba(255,240,220,0.04)" : "rgba(20,10,5,0.06)";
+          ctx.fillRect(rx, ry, 2, 2);
+        }
+        return c;
+      }),
     [repeatX, repeatY]
   );
 }
@@ -57,20 +67,21 @@ export function getStoneFloorTexture(repeatX = 12, repeatY = 12): THREE.CanvasTe
 export function getStripedWallTexture(repeatX = 16): THREE.CanvasTexture {
   return cached(
     `striped-wall-${repeatX}`,
-    () => {
-      const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext("2d")!;
-      ctx.fillStyle = "#f2e6cf";
-      ctx.fillRect(0, 0, 128, 256);
-      ctx.fillStyle = "#9b221e";
-      ctx.fillRect(128, 0, 128, 256);
-      // Slight weathering
-      ctx.fillStyle = "rgba(35, 18, 12, 0.08)";
-      ctx.fillRect(0, 210, 256, 46);
-      return c;
-    },
+    () =>
+      cachedCanvas("striped-wall-base", () => {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        const ctx = c.getContext("2d")!;
+        ctx.fillStyle = "#f2e6cf";
+        ctx.fillRect(0, 0, 128, 256);
+        ctx.fillStyle = "#9b221e";
+        ctx.fillRect(128, 0, 128, 256);
+        // Slight weathering
+        ctx.fillStyle = "rgba(35, 18, 12, 0.08)";
+        ctx.fillRect(0, 210, 256, 46);
+        return c;
+      }),
     [repeatX, 1]
   );
 }

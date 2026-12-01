@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CELEBRATIONS } from "@/lib/wedding-data";
@@ -164,8 +164,10 @@ export function TempleWorldCanvas() {
         <SkyLanterns />
         <GopuramAndApproach />
         <ThresholdAndHallScene />
-        <CourtyardStoryScene />
-        <CourtyardRitualsScene />
+        <Suspense fallback={null}>
+          <CourtyardStoryScene />
+          <CourtyardRitualsScene />
+        </Suspense>
       </Canvas>
     </div>
   );

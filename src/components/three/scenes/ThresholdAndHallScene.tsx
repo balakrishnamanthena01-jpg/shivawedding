@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -33,11 +33,25 @@ export function ThresholdAndHallScene() {
   const lampFlamesRef = useRef<(THREE.Mesh | null)[]>([]);
   const kolamStrokeRefs = useRef<(THREE.Mesh | null)[]>([]);
   const kolamLastProgressSync = useRef<number>(0);
+  const [hallTexturesArmed, setHallTexturesArmed] = useState(false);
+  const hallArmedRef = useRef(false);
 
-  const stoneTex = useMemo(() => getStoneFloorTexture(6, 18), []);
-  const olaiTex = useMemo(() => getOlaiTexture(), []);
-  const groomScrollTex = useMemo(() => getFamilyScrollTexture("groom"), []);
-  const brideScrollTex = useMemo(() => getFamilyScrollTexture("bride"), []);
+  const stoneTex = useMemo(
+    () => (hallTexturesArmed ? getStoneFloorTexture(6, 18) : undefined),
+    [hallTexturesArmed]
+  );
+  const olaiTex = useMemo(
+    () => (hallTexturesArmed ? getOlaiTexture() : undefined),
+    [hallTexturesArmed]
+  );
+  const groomScrollTex = useMemo(
+    () => (hallTexturesArmed ? getFamilyScrollTexture("groom") : undefined),
+    [hallTexturesArmed]
+  );
+  const brideScrollTex = useMemo(
+    () => (hallTexturesArmed ? getFamilyScrollTexture("bride") : undefined),
+    [hallTexturesArmed]
+  );
 
   // Pre-baked Kolam stroke segments (continuous lotus & pulli geometry)
   const kolamSegments = useMemo(() => {
@@ -81,6 +95,10 @@ export function ThresholdAndHallScene() {
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
     const p = progressRef.current;
+    if (!hallArmedRef.current && p >= 0.35) {
+      hallArmedRef.current = true;
+      setHallTexturesArmed(true);
+    }
     // Active from approach through entry to courtyard
     groupRef.current.visible = p > 0.6 && p < 5.6;
     if (!groupRef.current.visible) return;
@@ -186,7 +204,12 @@ export function ThresholdAndHallScene() {
       {/* Threshold Stone Floor & Steps */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 5.2]} receiveShadow>
         <planeGeometry args={[12, 11]} />
-        <meshStandardMaterial map={stoneTex} roughness={0.88} />
+        <meshStandardMaterial
+          key={hallTexturesArmed ? "stone-armed" : "stone-base"}
+          map={stoneTex}
+          color={stoneTex ? "#ffffff" : "#6c5746"}
+          roughness={0.88}
+        />
       </mesh>
 
       {/* Interactive Kolam Surface (tap or move pointer to trace) */}
@@ -313,7 +336,12 @@ export function ThresholdAndHallScene() {
       <group position={[0, 0, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -16.5]} receiveShadow>
           <planeGeometry args={[12, 34]} />
-          <meshStandardMaterial map={stoneTex} roughness={0.86} />
+          <meshStandardMaterial
+            key={hallTexturesArmed ? "corridor-armed" : "corridor-base"}
+            map={stoneTex}
+            color={stoneTex ? "#ffffff" : "#6c5746"}
+            roughness={0.86}
+          />
         </mesh>
 
         {/* Ceiling with painted timber rafters */}
@@ -397,7 +425,12 @@ export function ThresholdAndHallScene() {
           </mesh>
           <mesh position={[0, 1.28, 0.08]} rotation={[-0.45, 0, 0]}>
             <planeGeometry args={[1.9, 0.46]} />
-            <meshStandardMaterial map={olaiTex} roughness={0.65} />
+            <meshStandardMaterial
+              key={hallTexturesArmed ? "olai-armed" : "olai-base"}
+              map={olaiTex}
+              color={olaiTex ? "#ffffff" : "#c79e63"}
+              roughness={0.65}
+            />
           </mesh>
           <pointLight position={[0, 2.2, 0.8]} color="#ffd494" intensity={6} distance={6} />
         </group>
@@ -417,7 +450,13 @@ export function ThresholdAndHallScene() {
             }}
           >
             <planeGeometry args={[1.95, 2.3]} />
-            <meshStandardMaterial map={groomScrollTex} roughness={0.65} side={THREE.DoubleSide} />
+            <meshStandardMaterial
+              key={hallTexturesArmed ? "groom-scroll-armed" : "groom-scroll-base"}
+              map={groomScrollTex}
+              color={groomScrollTex ? "#ffffff" : "#561a23"}
+              roughness={0.65}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         </group>
 
@@ -435,7 +474,13 @@ export function ThresholdAndHallScene() {
             }}
           >
             <planeGeometry args={[1.95, 2.3]} />
-            <meshStandardMaterial map={brideScrollTex} roughness={0.65} side={THREE.DoubleSide} />
+            <meshStandardMaterial
+              key={hallTexturesArmed ? "bride-scroll-armed" : "bride-scroll-base"}
+              map={brideScrollTex}
+              color={brideScrollTex ? "#ffffff" : "#561a23"}
+              roughness={0.65}
+              side={THREE.DoubleSide}
+            />
           </mesh>
         </group>
 
