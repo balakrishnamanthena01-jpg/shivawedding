@@ -1,0 +1,6 @@
+node_modules/
+.next/
+data/
+*.tsbuildinfo
+.DS_Store
+vikram-nila-wedding-showcase/
