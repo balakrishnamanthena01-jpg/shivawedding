@@ -13,7 +13,7 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
   return (
     <>
       {/* Top Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 py-4 sm:px-7 sm:py-5">
+      <header className="safe-top-pad pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 pb-2 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 sm:py-5">
         <button
           type="button"
           onClick={() => {
@@ -22,9 +22,9 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
           }}
           aria-expanded={menuOpen}
           aria-label="Open chapter menu"
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-md border border-[#e6c37a]/40 bg-[#220f0d]/85 px-3.5 py-2 text-xs font-medium tracking-[0.2em] text-[#e6c37a] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#331613] focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
+          className="pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-[#e6c37a]/40 bg-[#220f0d]/85 px-3.5 py-2 text-xs font-medium tracking-[0.2em] text-[#e6c37a] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#331613] focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
         >
-          {menuOpen ? <X className="h-3.5 w-3.5" /> : <Menu className="h-3.5 w-3.5" />}
+          {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           <span className="font-serif-display text-sm tracking-[0.18em]">{COUPLE.monogram}</span>
         </button>
 
@@ -33,12 +33,12 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
           onClick={toggleMute}
           aria-pressed={!muted}
           aria-label={muted ? "Turn temple audio on" : "Mute temple audio"}
-          className="pointer-events-auto inline-flex items-center gap-2 rounded-md border border-[#e6c37a]/40 bg-[#220f0d]/85 px-3.5 py-2 text-[11px] font-medium tracking-[0.2em] text-[#f7eed9] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#331613] focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
+          className="pointer-events-auto inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-[#e6c37a]/40 bg-[#220f0d]/85 px-3.5 py-2 text-[11px] font-medium tracking-[0.18em] text-[#f7eed9] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#331613] focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
         >
           {muted ? (
-            <VolumeX className="h-3.5 w-3.5 text-[#e6c37a]/70" />
+            <VolumeX className="h-4 w-4 text-[#e6c37a]/70" />
           ) : (
-            <Volume2 className="h-3.5 w-3.5 text-[#e6c37a]" />
+            <Volume2 className="h-4 w-4 text-[#e6c37a]" />
           )}
           <span>{muted ? "SOUND OFF" : "SOUND ON"}</span>
         </button>
@@ -48,9 +48,9 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
       {menuOpen && (
         <nav
           aria-label="Wedding chapters"
-          className="fixed left-4 top-16 z-50 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-[#e6c37a]/40 bg-[#1c0c0a]/95 p-4 shadow-2xl backdrop-blur-xl sm:left-7"
+          className="fixed left-4 top-[max(4.25rem,calc(env(safe-area-inset-top)+3.5rem))] z-50 flex max-h-[calc(100dvh-5.25rem)] w-72 max-w-[calc(100vw-2rem)] flex-col rounded-xl border border-[#e6c37a]/40 bg-[#1c0c0a]/95 p-4 shadow-2xl backdrop-blur-xl sm:left-7"
         >
-          <div className="mb-3 flex items-center justify-between border-b border-[#e6c37a]/20 pb-2">
+          <div className="mb-2.5 flex shrink-0 items-center justify-between border-b border-[#e6c37a]/20 pb-2">
             <span className="font-inscription text-[11px] tracking-[0.22em] text-[#e6c37a]">
               TEMPLE JOURNEY
             </span>
@@ -60,12 +60,12 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
                 setMenuOpen(false);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="inline-flex items-center gap-1 text-[11px] tracking-wider text-[#f7eed9]/75 hover:text-[#e6c37a]"
+              className="inline-flex min-h-[36px] items-center gap-1 px-2 text-[11px] tracking-wider text-[#f7eed9]/75 hover:text-[#e6c37a]"
             >
-              <Compass className="h-3 w-3" /> Sky
+              <Compass className="h-3.5 w-3.5" /> Sky
             </button>
           </div>
-          <ul className="max-h-[70vh] space-y-1 overflow-y-auto pr-1">
+          <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
             {CHAPTERS.map((ch) => {
               const active = activeChapterIndex === ch.index;
               return (
@@ -76,7 +76,7 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
                       setMenuOpen(false);
                       scrollToChapter(ch.id);
                     }}
-                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition ${
+                    className={`flex min-h-[42px] w-full items-center justify-between rounded-lg px-3 py-2 text-left transition ${
                       active
                         ? "bg-[#e6c37a]/20 text-[#e6c37a]"
                         : "text-[#f7eed9]/80 hover:bg-[#e6c37a]/10 hover:text-[#f7eed9]"
@@ -97,7 +97,7 @@ export const NavigationChrome = React.memo(function NavigationChrome() {
               setMenuOpen(false);
               scrollToTop();
             }}
-            className="mt-3 w-full rounded-md border border-[#e6c37a]/35 py-1.5 text-center text-[11px] uppercase tracking-[0.18em] text-[#e6c37a] hover:bg-[#e6c37a]/15"
+            className="mt-3 min-h-[42px] w-full shrink-0 rounded-md border border-[#e6c37a]/35 py-2 text-center text-[11px] uppercase tracking-[0.18em] text-[#e6c37a] hover:bg-[#e6c37a]/15"
           >
             Revisit the Gopuram
           </button>

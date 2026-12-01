@@ -98,6 +98,13 @@ export function sampleCameraPose(progress: number, aspect: number, out: CameraPo
     out.position.z += portraitFactor * 3.8;
     out.position.y += portraitFactor * 0.45;
     out.fov = Math.min(58, out.fov + portraitFactor * 7);
+
+    // Center the miniature Venue diorama horizontally on narrow portrait screens
+    if (clamped >= 6.8 && clamped <= 8.2) {
+      const venueWeight = Math.min(1, Math.min(clamped - 6.8, 8.2 - clamped) / 0.35);
+      out.position.x = THREE.MathUtils.lerp(out.position.x, -0.1, venueWeight);
+      out.target.x = THREE.MathUtils.lerp(out.target.x, -1.1, venueWeight);
+    }
   }
 }
 

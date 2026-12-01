@@ -31,7 +31,7 @@ const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
         unlockFirstGesture();
         scrollToChapter("gopuram");
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/80 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60"
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/80 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60"
     >
       <span>{introPhase === "LOADING" ? "PREPARING TEMPLE…" : "ENTER THE TEMPLE"}</span>
       <ArrowDown className="h-3.5 w-3.5" />
@@ -44,11 +44,11 @@ const ThresholdHud = React.memo(function ThresholdHud() {
   const kolamProgressUi = useKolamProgressUi();
 
   return (
-    <div className="pointer-events-auto max-w-lg rounded-2xl border border-[#e6c37a]/35 bg-[#160b09]/80 px-6 py-4 backdrop-blur-md">
-      <p className="font-inscription text-[11px] tracking-[0.24em] text-[#e6c37a]">
+    <div className="pointer-events-auto w-full max-w-lg rounded-2xl border border-[#e6c37a]/35 bg-[#160b09]/80 px-4 py-3.5 backdrop-blur-md sm:px-6 sm:py-4">
+      <p className="font-inscription text-[11px] tracking-[0.22em] text-[#e6c37a]">
         TRACE THE KOLAM WITH YOUR LIGHT
       </p>
-      <p className="font-serif-display mt-1 text-lg italic text-[#f7eed9] sm:text-xl">
+      <p className="font-serif-display mt-1 text-base italic text-[#f7eed9] sm:text-xl">
         A kolam of rice flour welcomes every guest at the threshold.
       </p>
 
@@ -67,7 +67,7 @@ const ThresholdHud = React.memo(function ThresholdHud() {
             kolamTraceRef.current = Math.min(1, kolamTraceRef.current + 0.2);
             templeAudio.playSoftTap(520);
           }}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#e6c37a]/50 bg-[#2b1410] px-3.5 py-1.5 text-xs text-[#f7eed9] hover:border-[#e6c37a]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#e6c37a]/50 bg-[#2b1410] px-4 py-2 text-xs text-[#f7eed9] hover:border-[#e6c37a]"
         >
           <Sparkles className="h-3.5 w-3.5 text-[#e6c37a]" />
           Trace Kolam
@@ -80,7 +80,7 @@ const ThresholdHud = React.memo(function ThresholdHud() {
             bellImpulseRef.current[1] = -3.2;
             templeAudio.playBellChime(587.33);
           }}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#e6c37a]/50 bg-[#2b1410] px-3.5 py-1.5 text-xs text-[#f7eed9] hover:border-[#e6c37a]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#e6c37a]/50 bg-[#2b1410] px-4 py-2 text-xs text-[#f7eed9] hover:border-[#e6c37a]"
         >
           <Bell className="h-3.5 w-3.5 text-[#e6c37a]" />
           Ring Temple Bells
@@ -96,29 +96,33 @@ const StoryHud = React.memo(function StoryHud() {
   const activeStory = STORY_MOMENTS[currentStoryMoment] ?? STORY_MOMENTS[0];
 
   return (
-    <div className="pointer-events-auto max-w-xl rounded-2xl border border-[#e6c37a]/35 bg-[#190d0a]/80 px-6 py-5 backdrop-blur-md">
+    <div className="pointer-events-auto w-full max-w-xl rounded-2xl border border-[#e6c37a]/35 bg-[#190d0a]/80 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5">
       <p className="font-inscription text-[11px] tracking-[0.24em] text-[#e6c37a]">
         {activeStory.location} · {activeStory.year}
       </p>
-      <h2 className="font-serif-display mt-1 text-3xl text-[#f7eed9] sm:text-5xl">
+      <h2 className="font-serif-display mt-1 text-2xl text-[#f7eed9] sm:text-5xl">
         {activeStory.title}
       </h2>
-      <p className="mt-2 text-sm text-[#f7eed9]/90">{activeStory.copy}</p>
+      <p className="mt-1.5 text-xs text-[#f7eed9]/90 sm:mt-2 sm:text-sm">{activeStory.copy}</p>
 
-      {/* Looping timeline indicator */}
-      <div className="mt-4 flex items-center justify-center gap-2">
+      {/* Looping timeline indicator (generous touch target around visual pill) */}
+      <div className="mt-2.5 flex items-center justify-center gap-1 sm:mt-3">
         {STORY_MOMENTS.map((m, idx) => (
           <button
             key={m.id}
             type="button"
             onClick={() => setCurrentStoryMoment(idx)}
             aria-label={`Moment ${idx + 1}: ${m.title}`}
-            className={`h-2 rounded-full transition-all ${
-              idx === currentStoryMoment
-                ? "w-7 bg-[#b8292b]"
-                : "w-2 bg-[#e6c37a]/45 hover:bg-[#e6c37a]"
-            }`}
-          />
+            className="inline-flex min-h-[36px] items-center justify-center px-1.5"
+          >
+            <span
+              className={`block h-2 rounded-full transition-all ${
+                idx === currentStoryMoment
+                  ? "w-7 bg-[#b8292b]"
+                  : "w-2 bg-[#e6c37a]/45 hover:bg-[#e6c37a]"
+              }`}
+            />
+          </button>
         ))}
       </div>
 
@@ -128,7 +132,7 @@ const StoryHud = React.memo(function StoryHud() {
           unlockFirstGesture();
           openGallery(currentStoryMoment);
         }}
-        className="mt-4 inline-flex items-center gap-2 rounded-md border border-[#e6c37a]/55 bg-[#291310] px-5 py-2 text-xs font-medium tracking-[0.18em] text-[#f7eed9] transition hover:border-[#e6c37a] hover:bg-[#3a1a16]"
+        className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#e6c37a]/55 bg-[#291310] px-5 py-2 text-xs font-medium tracking-[0.18em] text-[#f7eed9] transition hover:border-[#e6c37a] hover:bg-[#3a1a16]"
       >
         <Images className="h-3.5 w-3.5 text-[#e6c37a]" />
         VIEW PHOTOGRAPHS
@@ -157,18 +161,18 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
   const { scrollUnfurlRef, unlockFirstGesture } = useJourneyCore();
 
   return (
-    <div className="sticky top-0 flex h-screen flex-col items-center justify-between px-4 py-20 text-center">
-      <div className="mt-2">
+    <div className="sticky top-0 flex h-[100dvh] flex-col items-center justify-between px-4 pb-5 pt-16 text-center sm:py-20">
+      <div className="mt-1 shrink-0">
         {hallBeat === 1 && (
           <div className="rounded-xl bg-[#140a08]/65 px-5 py-3 backdrop-blur-sm">
-            <h2 className="font-serif-display text-3xl text-[#e6c37a] sm:text-5xl">THE OLAI</h2>
-            <p className="font-serif-display mt-1 text-lg italic text-[#f7eed9]">
+            <h2 className="font-serif-display text-2xl text-[#e6c37a] sm:text-5xl">THE OLAI</h2>
+            <p className="font-serif-display mt-1 text-base italic text-[#f7eed9] sm:text-lg">
               An invitation written the old way — on palm leaves.
             </p>
           </div>
         )}
         {hallBeat === 2 && (
-          <h2 className="font-serif-display text-3xl text-[#e6c37a] drop-shadow sm:text-5xl">
+          <h2 className="font-serif-display text-2xl text-[#e6c37a] drop-shadow sm:text-5xl">
             THE TWO FAMILIES
           </h2>
         )}
@@ -182,17 +186,17 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
 
       {/* Accessible & Mobile-friendly Family Lineage Summary at Beat 2 */}
       {hallBeat === 2 ? (
-        <div className="pointer-events-auto w-full max-w-3xl space-y-3">
+        <div className="pointer-events-auto max-h-[calc(100dvh-10rem)] w-full max-w-3xl space-y-3 overflow-y-auto py-1">
           <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
             {[COUPLE.groomFamily, COUPLE.brideFamily].map((fam) => (
               <div
                 key={fam.heading}
-                className="rounded-xl border border-[#e6c37a]/45 bg-[#46161d]/90 p-4 text-[#f7eed9] shadow-xl backdrop-blur-md"
+                className="rounded-xl border border-[#e6c37a]/45 bg-[#46161d]/90 p-3.5 text-[#f7eed9] shadow-xl backdrop-blur-md sm:p-4"
               >
                 <p className="font-inscription text-[10px] tracking-[0.2em] text-[#e6c37a]">
                   {fam.heading}
                 </p>
-                <p className="font-serif-display mt-1 text-2xl text-[#f9e7be]">
+                <p className="font-serif-display mt-1 text-xl text-[#f9e7be] sm:text-2xl">
                   {fam.fullName} <span className="italic">{fam.surname}</span>
                 </p>
                 <p className="mt-1.5 text-[10px] tracking-[0.16em] text-[#e6c37a]/80">
@@ -215,7 +219,7 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
               scrollUnfurlRef.current = [1, 1];
               templeAudio.playSoftTap(420);
             }}
-            className="rounded-full border border-[#e6c37a]/45 bg-[#1b0c0a]/85 px-4 py-1.5 text-xs text-[#e6c37a] hover:border-[#e6c37a]"
+            className="min-h-[44px] rounded-full border border-[#e6c37a]/45 bg-[#1b0c0a]/85 px-5 py-2 text-xs text-[#e6c37a] hover:border-[#e6c37a]"
           >
             Unroll Family Scrolls Fully
           </button>
@@ -321,30 +325,30 @@ export function WeddingJourneyDocument() {
       {/* ==================== OPENING: SKY LANTERNS ==================== */}
       <section
         aria-label="Lantern Opening"
-        className="pointer-events-none relative flex min-h-[115vh] flex-col items-center justify-center px-4 text-center"
+        className="pointer-events-none relative flex min-h-[115dvh] flex-col items-center justify-center px-4 pt-16 text-center"
       >
         <div className="pointer-events-auto max-w-4xl">
-          <div className="mb-3 flex items-center justify-center gap-4 text-[11px] tracking-[0.24em] text-[#f7eed9]/85">
+          <div className="mb-3 flex items-center justify-center gap-3 text-[10px] tracking-[0.2em] text-[#f7eed9]/85 sm:gap-4 sm:text-[11px] sm:tracking-[0.24em]">
             <span className="hidden h-px w-10 bg-[#e6c37a]/60 sm:block" />
             <span>{COUPLE.blessingsLine}</span>
             <span className="hidden h-px w-10 bg-[#e6c37a]/60 sm:block" />
           </div>
 
-          <h1 className="font-serif-display text-5xl font-normal tracking-wide text-[#f7e7c4] drop-shadow-[0_4px_24px_rgba(18,11,8,0.45)] sm:text-7xl">
+          <h1 className="font-serif-display text-[clamp(2.15rem,8.5vw,4.5rem)] font-normal leading-[1.08] tracking-wide text-[#f7e7c4] drop-shadow-[0_4px_24px_rgba(18,11,8,0.45)]">
             {COUPLE.groomFirst} <span className="italic text-[#e6c37a]">&amp;</span> {COUPLE.brideFirst}
           </h1>
 
-          <p className="font-serif-display mt-3 text-2xl italic text-[#f9f1df] drop-shadow sm:text-3xl">
+          <p className="font-serif-display mt-3 text-xl italic text-[#f9f1df] drop-shadow sm:text-3xl">
             {COUPLE.tagline}
           </p>
-          <p className="mt-2 text-xs font-medium tracking-[0.22em] text-[#f7eed9]/90">
+          <p className="mt-2 text-[11px] font-medium tracking-[0.18em] text-[#f7eed9]/90 sm:text-xs sm:tracking-[0.22em]">
             {COUPLE.dateShort}
           </p>
-          <p className="mt-1 text-[11px] tracking-[0.18em] text-[#e6c37a]/90">
+          <p className="mt-1 text-[10px] tracking-[0.16em] text-[#e6c37a]/90 sm:text-[11px] sm:tracking-[0.18em]">
             {COUPLE.nakshatramLine}
           </p>
 
-          <div className="mt-8 flex flex-col items-center gap-3">
+          <div className="mt-7 flex flex-col items-center gap-3 sm:mt-8">
             <OpeningEntranceButton />
             <p className="text-[10px] tracking-[0.24em] text-[#f7eed9]/75">
               SOUND ON FOR THE FULL EXPERIENCE
@@ -359,25 +363,25 @@ export function WeddingJourneyDocument() {
         ref={(el) => registerSectionEl("gopuram", el)}
         aria-label="The Gopuram"
         style={{ minHeight: `${CHAPTERS[0].heightVh}vh` }}
-        className="pointer-events-none relative flex flex-col items-center justify-between px-4 py-24 text-center"
+        className="pointer-events-none relative flex flex-col items-center justify-between px-4 pb-12 pt-20 text-center sm:py-24"
       >
-        <div className="mt-4">
-          <p className="text-[11px] font-semibold tracking-[0.26em] text-[#281512] drop-shadow-[0_1px_6px_rgba(255,255,255,0.65)]">
+        <div className="mt-2 sm:mt-4">
+          <p className="text-[10px] font-semibold tracking-[0.2em] text-[#281512] drop-shadow-[0_1px_6px_rgba(255,255,255,0.65)] sm:text-[11px] sm:tracking-[0.26em]">
             WEDDING INVITATION · MANTHENA &amp; NAMPALLI FAMILIES
           </p>
-          <p className="font-serif-display mt-1 text-4xl text-[#fbf3e1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)] sm:text-6xl">
+          <p className="font-serif-display mt-1 text-[clamp(1.9rem,7.2vw,3.75rem)] leading-tight text-[#fbf3e1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">
             {COUPLE.groomFirst} <span className="italic text-[#e6c37a]">&amp;</span> {COUPLE.brideFirst}
           </p>
         </div>
 
-        <div className="mb-10 rounded-xl bg-[#180c09]/65 px-6 py-3 backdrop-blur-sm">
-          <p className="font-serif-display text-xl italic text-[#f7eed9] sm:text-2xl">
+        <div className="mb-6 max-w-xl rounded-xl bg-[#180c09]/65 px-5 py-3 backdrop-blur-sm sm:mb-10 sm:px-6">
+          <p className="font-serif-display text-lg italic text-[#f7eed9] sm:text-2xl">
             on the auspicious occasion of their wedding ceremony
           </p>
-          <p className="mt-1 text-[11px] tracking-[0.2em] text-[#e6c37a]">
+          <p className="mt-1 text-[10px] tracking-[0.16em] text-[#e6c37a] sm:text-[11px] sm:tracking-[0.2em]">
             {COUPLE.dateLong}
           </p>
-          <p className="mt-1 text-[10px] tracking-[0.2em] text-[#f7eed9]/80">
+          <p className="mt-1 text-[10px] tracking-[0.16em] text-[#f7eed9]/80 sm:tracking-[0.2em]">
             {COUPLE.nakshatramLine}
           </p>
           <p className="mt-2 text-[10px] tracking-[0.28em] text-[#f7eed9]/75">SCROLL ON</p>
@@ -403,7 +407,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[2].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen flex-col items-center justify-end pb-12 px-4 text-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] flex-col items-center justify-end px-4 pb-8 pt-16 text-center sm:pb-12">
           <ThresholdHud />
         </div>
       </section>
@@ -427,7 +431,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[4].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen flex-col items-center justify-end px-4 pb-12 text-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] flex-col items-center justify-end px-4 pb-8 pt-16 text-center sm:pb-12">
           <StoryHud />
         </div>
       </section>
@@ -440,7 +444,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[5].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center pt-10">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <MuhurthamOverlay />
         </div>
       </section>
@@ -453,7 +457,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[6].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <CelebrationsOverlay />
         </div>
       </section>
@@ -466,7 +470,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[7].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-14">
           <VenueOverlay />
         </div>
       </section>
@@ -479,7 +483,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[8].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <FeastOverlay />
         </div>
       </section>
@@ -492,7 +496,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[9].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <RsvpOverlay />
         </div>
       </section>
@@ -505,7 +509,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[10].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <BlessingsOverlay />
         </div>
       </section>
@@ -518,7 +522,7 @@ export function WeddingJourneyDocument() {
         style={{ minHeight: `${CHAPTERS[11].heightVh}vh` }}
         className="pointer-events-none relative"
       >
-        <div className="sticky top-0 flex h-screen items-center justify-center">
+        <div className="safe-bottom-pad sticky top-0 flex h-[100dvh] items-center justify-center pt-16">
           <ThousandLampsOverlay />
         </div>
       </section>

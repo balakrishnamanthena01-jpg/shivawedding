@@ -18,27 +18,18 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
   };
 
   return (
-    <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col items-center px-4">
-      <div className="mb-5 text-center">
-        <h2 className="font-serif-display text-4xl text-[#f7eed9] sm:text-5xl">
+    <div className="pointer-events-auto mx-auto flex max-h-[calc(100dvh-5.5rem)] w-full max-w-4xl flex-col items-center justify-center overflow-y-auto px-4 py-2">
+      <div className="mb-4 text-center sm:mb-6">
+        <h2 className="font-serif-display text-3xl text-[#f7eed9] sm:text-5xl">
           The Celebrations
         </h2>
-        <p className="mt-1 text-sm text-[#f7eed9]/80">
-          Turn a card for the venue and dress code.
+        <p className="mt-1 text-xs text-[#f7eed9]/80 sm:text-sm">
+          Turn the card for the venue and dress code.
         </p>
       </div>
 
-      {/* Horizontal snap strip on narrow screens, 5-column grid on desktop */}
-      <div
-        className="no-scrollbar flex w-full snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:grid lg:grid-cols-5 lg:overflow-visible"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth * 0.72));
-          if (idx >= 0 && idx < CELEBRATIONS.length && idx !== activeCelebrationIdxRef.current) {
-            setActiveCelebrationIdx(idx);
-          }
-        }}
-      >
+      {/* Centered single celebration card across mobile, tablet, and desktop */}
+      <div className="flex w-full justify-center">
         {CELEBRATIONS.map((ev, idx) => {
           const isFlipped = Boolean(flipped[ev.id]);
 
@@ -66,7 +57,7 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                 tiltEl.style.setProperty("--tilt-ry", `${(nx * 9).toFixed(2)}deg`);
               }}
               onPointerLeave={() => resetCardTilt(ev.id)}
-              className="perspective-1200 w-[76vw] max-w-[280px] shrink-0 snap-center lg:w-auto lg:max-w-none"
+              className="perspective-1200 w-full max-w-[330px] sm:max-w-[360px]"
             >
               <div
                 ref={(el) => {
@@ -77,11 +68,11 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                     ? "rotateX(0deg) rotateY(180deg)"
                     : "rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg))",
                 }}
-                className="preserve-3d relative h-[370px] w-full transition-transform duration-500"
+                className="preserve-3d relative h-[350px] w-full transition-transform duration-500 sm:h-[385px]"
               >
                 {/* FRONT FACE */}
                 <div className="backface-hidden absolute inset-0 flex flex-col overflow-hidden rounded-xl border border-[#e6c37a]/55 bg-[#f8efda] text-[#2b1512] shadow-xl">
-                  <div className="h-36 w-full overflow-hidden bg-[#2b1512]">
+                  <div className="h-36 w-full shrink-0 overflow-hidden bg-[#2b1512] sm:h-40">
                     <img
                       src={ev.image}
                       alt={ev.name}
@@ -102,7 +93,7 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                       </p>
                     </div>
 
-                    <div className="mt-3 border-t border-[#2b1512]/15 pt-2.5">
+                    <div className="mt-2 border-t border-[#2b1512]/15 pt-2">
                       <p className="text-[11px] font-semibold text-[#2b1512]">{ev.dateLabel}</p>
                       <p className="text-[11px] text-[#5c3930]">{ev.timeLabel}</p>
                       <button
@@ -111,17 +102,17 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                           resetCardTilt(ev.id);
                           setFlipped((prev) => ({ ...prev, [ev.id]: true }));
                         }}
-                        className="mt-2.5 inline-flex w-full items-center justify-between border-t border-[#2b1512]/15 pt-2 text-left text-[11px] font-semibold text-[#6e1f27] hover:text-[#9c2b36]"
+                        className="mt-2 inline-flex min-h-[44px] w-full items-center justify-between border-t border-[#2b1512]/15 pt-1 text-left text-xs font-semibold text-[#6e1f27] hover:text-[#9c2b36] focus-visible:outline-2 focus-visible:outline-[#6e1f27]"
                       >
                         <span>Venue &amp; dress code</span>
-                        <RotateCw className="h-3 w-3" />
+                        <RotateCw className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
                 </div>
 
                 {/* BACK FACE */}
-                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between rounded-xl border border-[#e6c37a] bg-[#2a120f] p-4 text-[#f7eed9] shadow-xl">
+                <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-xl border border-[#e6c37a] bg-[#2a120f] p-4 text-[#f7eed9] shadow-xl sm:p-5">
                   <div>
                     <p className="font-inscription text-[10px] tracking-[0.2em] text-[#e6c37a]">
                       {ev.name.toUpperCase()}
@@ -129,14 +120,14 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                     <h4 className="font-serif-display mt-2 text-lg text-[#f7eed9]">Venue</h4>
                     <p className="mt-1 text-xs leading-relaxed text-[#f7eed9]/85">{ev.venue}</p>
 
-                    <h4 className="font-serif-display mt-4 text-lg text-[#f7eed9]">Dress Code</h4>
+                    <h4 className="font-serif-display mt-3.5 text-lg text-[#f7eed9]">Dress Code</h4>
                     <p className="mt-1 text-xs leading-relaxed text-[#f7eed9]/85">
                       {ev.dressCode}
                     </p>
 
-                    <div className="mt-4">
+                    <div className="mt-3.5">
                       <p className="text-[10px] tracking-[0.16em] text-[#e6c37a]">SILK PALETTE</p>
-                      <div className="mt-2 flex items-center gap-2.5">
+                      <div className="mt-2 flex items-center gap-3">
                         {ev.swatches.map((sw) => (
                           <div key={sw.name} className="flex flex-col items-center gap-1">
                             <span
@@ -157,10 +148,10 @@ export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
                       resetCardTilt(ev.id);
                       setFlipped((prev) => ({ ...prev, [ev.id]: false }));
                     }}
-                    className="inline-flex w-full items-center justify-between border-t border-[#e6c37a]/25 pt-2.5 text-xs font-medium text-[#e6c37a] hover:text-[#f7eed9]"
+                    className="mt-2 inline-flex min-h-[44px] w-full items-center justify-between border-t border-[#e6c37a]/25 pt-1 text-xs font-medium text-[#e6c37a] hover:text-[#f7eed9] focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
                   >
                     <span>Meaning &amp; schedule</span>
-                    <RotateCw className="h-3 w-3" />
+                    <RotateCw className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>

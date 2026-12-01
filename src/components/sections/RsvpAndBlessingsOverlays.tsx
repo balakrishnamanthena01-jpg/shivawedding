@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Flame, Sparkles, Send } from "lucide-react";
-import { CELEBRATIONS, COUPLE, DIETARY_OPTIONS, DietaryOption } from "@/lib/wedding-data";
+import { COUPLE } from "@/lib/wedding-data";
 import {
   useBlessingsState,
   useJourneyCore,
@@ -17,10 +17,6 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
   const [name, setName] = useState("");
   const [attending, setAttending] = useState(true);
   const [guestCount, setGuestCount] = useState(2);
-  const [selectedEvents, setSelectedEvents] = useState<string[]>(
-    CELEBRATIONS.map((c) => c.id)
-  );
-  const [mealPreference, setMealPreference] = useState<DietaryOption>("Vegetarian");
   const [status, setStatus] = useState<RsvpStatus>("IDLE");
   const [errorMsg, setErrorMsg] = useState("");
   const [holdProgress, setHoldProgress] = useState(0);
@@ -39,12 +35,6 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
     }
   }, []);
 
-  const toggleEvent = (id: string) => {
-    setSelectedEvents((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
   const submitReply = async () => {
     if (status === "SENDING") return;
     const trimmed = name.trim();
@@ -61,8 +51,8 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
       name: trimmed,
       attending,
       guestCount: attending ? guestCount : 0,
-      events: attending ? selectedEvents : [],
-      mealPreference,
+      events: [],
+      mealPreference: "Vegetarian",
     };
 
     try {
@@ -124,12 +114,12 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
   const busy = status === "SENDING";
 
   return (
-    <div className="pointer-events-auto mx-auto w-full max-w-xl px-4">
-      <div className="rounded-2xl border border-[#e6c37a]/55 bg-[#1c0e0c]/92 p-5 text-center shadow-2xl backdrop-blur-md sm:p-7">
+    <div className="pointer-events-auto mx-auto w-full max-w-lg px-4">
+      <div className="max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#e6c37a]/55 bg-[#1c0e0c]/92 p-4 text-center shadow-2xl backdrop-blur-md sm:p-7">
         <h2 className="font-serif-display text-3xl text-[#f7eed9] sm:text-4xl">Your Reply</h2>
 
         {status === "CONFIRMED" ? (
-          <div className="mt-6 space-y-3 py-6">
+          <div className="mt-5 space-y-3 py-5">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#e6c37a] bg-[#8b1e24] text-[#f7eed9] shadow-lg">
               <Check className="h-7 w-7" />
             </div>
@@ -146,7 +136,7 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
             <button
               type="button"
               onClick={() => setStatus("IDLE")}
-              className="mt-2 text-xs underline decoration-[#e6c37a]/50 underline-offset-4 text-[#e6c37a] hover:text-[#f7eed9]"
+              className="mt-2 inline-flex min-h-[44px] items-center px-3 text-xs underline decoration-[#e6c37a]/50 underline-offset-4 text-[#e6c37a] hover:text-[#f7eed9]"
             >
               Update your reply
             </button>
@@ -172,17 +162,17 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="font-serif-display w-full max-w-xs rounded-full border border-[#e6c37a]/60 bg-gradient-to-b from-[#d8b47c] to-[#be9356] px-5 py-2 text-center text-lg font-medium text-[#2b1512] placeholder-[#4a2b17]/70 shadow-inner focus:outline-2 focus:outline-[#f7eed9]"
+                className="font-serif-display min-h-[44px] w-full max-w-xs rounded-full border border-[#e6c37a]/60 bg-gradient-to-b from-[#d8b47c] to-[#be9356] px-5 py-2 text-center text-lg font-medium text-[#2b1512] placeholder-[#4a2b17]/70 shadow-inner focus:outline-2 focus:outline-[#f7eed9]"
               />
             </div>
 
             {/* Attendance Toggle */}
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setAttending(true)}
-                className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                className={`min-h-[44px] rounded-md border px-3 py-2 text-xs font-semibold transition ${
                   attending
                     ? "border-[#e6c37a] bg-[#d6b376] text-[#24110e]"
                     : "border-[#e6c37a]/30 bg-[#2a1512] text-[#f7eed9]/80"
@@ -194,7 +184,7 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
                 type="button"
                 disabled={busy}
                 onClick={() => setAttending(false)}
-                className={`rounded-md border px-3 py-2 text-xs font-semibold transition ${
+                className={`min-h-[44px] rounded-md border px-3 py-2 text-xs font-semibold transition ${
                   !attending
                     ? "border-[#e6c37a] bg-[#d6b376] text-[#24110e]"
                     : "border-[#e6c37a]/30 bg-[#2a1512] text-[#f7eed9]/80"
@@ -205,98 +195,42 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
             </div>
 
             {attending && (
-              <>
-                {/* Guest Count Lamps (1..8) */}
-                <div>
-                  <p className="font-inscription text-[10px] tracking-[0.22em] text-[#e6c37a]">
-                    A LAMP FOR EACH GUEST
-                  </p>
-                  <div className="mt-2 grid grid-cols-8 gap-1.5">
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
-                      const lit = n <= guestCount;
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => {
-                            unlockFirstGesture();
-                            setGuestCount(n);
-                            templeAudio.playLampSpark(n - 1);
-                          }}
-                          aria-label={`${n} ${n === 1 ? "guest" : "guests"}`}
-                          aria-pressed={guestCount === n}
-                          className={`flex flex-col items-center rounded-md border py-1.5 text-xs transition ${
-                            guestCount === n
-                              ? "border-[#e6c37a] bg-[#3b1b16] text-[#f9e5b4]"
-                              : "border-[#e6c37a]/20 bg-[#22110e] text-[#f7eed9]/70 hover:border-[#e6c37a]/50"
-                          }`}
-                        >
-                          <Flame
-                            className={`h-3.5 w-3.5 ${
-                              lit ? "text-[#ffaf38]" : "text-[#573a32]"
-                            }`}
-                          />
-                          <span className="mt-0.5 text-[11px]">{n}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Celebrations to Attend */}
-                <div>
-                  <p className="font-inscription text-[10px] tracking-[0.22em] text-[#e6c37a]">
-                    CELEBRATIONS TO ATTEND
-                  </p>
-                  <div className="mt-2 flex flex-wrap justify-center gap-2">
-                    {CELEBRATIONS.map((c) => {
-                      const active = selectedEvents.includes(c.id);
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          disabled={busy}
-                          onClick={() => toggleEvent(c.id)}
-                          aria-pressed={active}
-                          className={`rounded-md border px-2.5 py-1.5 text-[11px] transition ${
-                            active
-                              ? "border-[#e6c37a] bg-[#e6c37a]/20 text-[#f9e7be]"
-                              : "border-[#e6c37a]/20 bg-[#23110e] text-[#f7eed9]/55"
-                          }`}
-                        >
-                          {c.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Dietary Preferences */}
-                <div>
-                  <p className="font-inscription text-[10px] tracking-[0.22em] text-[#e6c37a]">
-                    AT THE FEAST
-                  </p>
-                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {DIETARY_OPTIONS.map((opt) => (
+              <div>
+                <p className="font-inscription text-[10px] tracking-[0.22em] text-[#e6c37a]">
+                  A LAMP FOR EACH GUEST
+                </p>
+                <div className="mt-2.5 grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-1.5">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+                    const lit = n <= guestCount;
+                    return (
                       <button
-                        key={opt}
+                        key={n}
                         type="button"
                         disabled={busy}
-                        onClick={() => setMealPreference(opt)}
-                        aria-pressed={mealPreference === opt}
-                        className={`rounded-md border px-2 py-1.5 text-[11px] transition ${
-                          mealPreference === opt
-                            ? "border-[#e6c37a] bg-[#e6c37a]/20 text-[#f9e7be]"
-                            : "border-[#e6c37a]/25 bg-[#23110e] text-[#f7eed9]/75"
+                        onClick={() => {
+                          unlockFirstGesture();
+                          setGuestCount(n);
+                          templeAudio.playLampSpark(n - 1);
+                        }}
+                        aria-label={`${n} ${n === 1 ? "guest" : "guests"}`}
+                        aria-pressed={guestCount === n}
+                        className={`flex min-h-[44px] flex-col items-center justify-center rounded-md border py-1.5 text-xs transition ${
+                          guestCount === n
+                            ? "border-[#e6c37a] bg-[#3b1b16] text-[#f9e5b4]"
+                            : "border-[#e6c37a]/20 bg-[#22110e] text-[#f7eed9]/70 hover:border-[#e6c37a]/50"
                         }`}
                       >
-                        {opt}
+                        <Flame
+                          className={`h-3.5 w-3.5 ${
+                            lit ? "text-[#ffaf38]" : "text-[#573a32]"
+                          }`}
+                        />
+                        <span className="mt-0.5 text-[11px]">{n}</span>
                       </button>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              </>
+              </div>
             )}
 
             {errorMsg && (
@@ -321,7 +255,7 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
                   }
                 }}
                 aria-label="Hold to seal your reply (or press Enter to submit)"
-                className="relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#e6c37a]/70 bg-[#9b2226] text-xs font-semibold text-[#f8efda] shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-[#e6c37a] disabled:opacity-50"
+                className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#e6c37a]/70 bg-[#9b2226] text-xs font-semibold text-[#f8efda] shadow-lg transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-[#e6c37a] disabled:opacity-50"
               >
                 <svg className="absolute -inset-1.5 h-[64px] w-[64px] -rotate-90" viewBox="0 0 64 64">
                   <circle
@@ -384,14 +318,14 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
   };
 
   return (
-    <div className="pointer-events-none mx-auto flex h-[82vh] w-full max-w-3xl flex-col items-center justify-between px-4 text-center">
-      <div className="pointer-events-auto rounded-xl bg-[#120b08]/65 px-5 py-2.5 backdrop-blur-sm">
+    <div className="pointer-events-none mx-auto flex h-[calc(100dvh-5.5rem)] max-h-[760px] w-full max-w-3xl flex-col items-center justify-between gap-2 px-4 text-center">
+      <div className="pointer-events-auto rounded-xl bg-[#120b08]/65 px-4 py-2 backdrop-blur-sm sm:px-5 sm:py-2.5">
         <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">AKSHATHAI</p>
-        <h2 className="font-serif-display mt-0.5 text-3xl text-[#f7eed9] sm:text-4xl">
+        <h2 className="font-serif-display mt-0.5 text-2xl text-[#f7eed9] sm:text-4xl">
           {blessingsCount.toLocaleString("en-IN")} <span className="italic">blessings showered</span>
         </h2>
-        <p className="mt-1 text-[11px] tracking-[0.18em] text-[#f7eed9]/80">
-          CLICK OR DRAG ANYWHERE TO SHOWER RICE &amp; PETALS
+        <p className="mt-1 text-[10px] tracking-[0.16em] text-[#f7eed9]/80 sm:text-[11px]">
+          TAP OR DRAG ANYWHERE TO SHOWER RICE &amp; PETALS
         </p>
       </div>
 
@@ -410,13 +344,13 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
             showerBlessing(0, 0.2);
           }
         }}
-        className="pointer-events-auto my-auto flex h-44 w-full max-w-lg cursor-crosshair items-center justify-center rounded-2xl border border-transparent transition hover:border-[#e6c37a]/20 focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
+        className="pointer-events-auto my-auto flex min-h-[100px] w-full max-w-lg flex-1 cursor-crosshair items-center justify-center rounded-2xl border border-transparent transition hover:border-[#e6c37a]/20 focus-visible:outline-2 focus-visible:outline-[#e6c37a]"
       >
         <span className="sr-only">Click or press Enter to shower rice and petals</span>
       </div>
 
       {/* Written Blessing -> Floating Lamp Form + Recent Lamps */}
-      <div className="pointer-events-auto w-full max-w-xl space-y-2.5">
+      <div className="pointer-events-auto w-full max-w-xl space-y-2">
         {blessingLamps.length > 0 && (
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {blessingLamps.slice(-6).reverse().map((lamp) => (
@@ -442,12 +376,12 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Write a blessing — it becomes a lamp on the water"
             aria-label="Write a blessing"
-            className="flex-1 bg-transparent px-3 py-2 text-sm italic text-[#f7eed9] placeholder-[#f7eed9]/55 focus:outline-none"
+            className="min-h-[44px] flex-1 bg-transparent px-3 py-2 text-sm italic text-[#f7eed9] placeholder-[#f7eed9]/55 focus:outline-none"
           />
           <button
             type="submit"
             disabled={submitting || !draft.trim()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#e6c37a] px-4 py-2 text-xs font-semibold tracking-[0.14em] text-[#23100d] transition hover:bg-[#f2d493] disabled:opacity-45"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#e6c37a] px-4 py-2 text-xs font-semibold tracking-[0.14em] text-[#23100d] transition hover:bg-[#f2d493] disabled:opacity-45"
           >
             <Send className="h-3.5 w-3.5" />
             FLOAT A LAMP
@@ -468,12 +402,12 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
   const { lampsWaveStartedAt, lampsWaveFinished } = useLampsFinaleState();
 
   return (
-    <div className="pointer-events-auto mx-auto flex h-[80vh] w-full max-w-2xl flex-col items-center justify-between px-4 text-center">
+    <div className="pointer-events-auto mx-auto flex min-h-[calc(100dvh-5.5rem)] max-h-[780px] w-full max-w-2xl flex-col items-center justify-between gap-3 overflow-y-auto px-4 py-2 text-center">
       <div>
         <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">
           A THOUSAND LAMPS
         </p>
-        <h2 className="font-serif-display mt-1 text-3xl text-[#f7eed9] sm:text-5xl">
+        <h2 className="font-serif-display mt-1 text-2xl text-[#f7eed9] sm:text-5xl">
           {lampsWaveFinished
             ? "The courtyard is aglow with your wishes"
             : "Light one agal deepam to begin"}
@@ -485,7 +419,7 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
               unlockFirstGesture();
               triggerThousandLamps();
             }}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#e6c37a] bg-[#2a120f]/90 px-5 py-2.5 text-xs font-semibold tracking-[0.16em] text-[#e6c37a] shadow-xl transition hover:bg-[#3e1a15]"
+            className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a] bg-[#2a120f]/90 px-5 py-2.5 text-xs font-semibold tracking-[0.16em] text-[#e6c37a] shadow-xl transition hover:bg-[#3e1a15]"
           >
             <Flame className="h-4 w-4 text-[#ffaa3b]" />
             LIGHT THE FIRST LAMP
@@ -495,32 +429,34 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
 
       {/* Finale Sign-off, Credits & Return to Gopuram */}
       <div
-        className={`w-full rounded-2xl border border-[#e6c37a]/40 bg-[#160a08]/88 p-6 backdrop-blur-md transition-opacity duration-700 ${
+        className={`w-full rounded-2xl border border-[#e6c37a]/40 bg-[#160a08]/88 p-4 backdrop-blur-md transition-opacity duration-700 sm:p-6 ${
           lampsWaveFinished || lampsWaveStartedAt !== null ? "opacity-100" : "opacity-90"
         }`}
       >
-        <p className="font-serif-display text-4xl text-[#f7e3b5] sm:text-5xl">
+        <p className="font-serif-display text-3xl text-[#f7e3b5] sm:text-5xl">
           {COUPLE.groomFirst} &amp; {COUPLE.brideFirst}
         </p>
-        <p className="mt-1 text-xs tracking-[0.22em] text-[#e6c37a]">{COUPLE.dateLong}</p>
-        <p className="mt-3 text-sm text-[#f7eed9]/80">
+        <p className="mt-1 text-[11px] tracking-[0.18em] text-[#e6c37a] sm:text-xs sm:tracking-[0.22em]">
+          {COUPLE.dateLong}
+        </p>
+        <p className="mt-2.5 text-xs text-[#f7eed9]/80 sm:mt-3 sm:text-sm">
           Invited by Smt. &amp; Sri Manthena Vijaya, Bhoolaxmi-Ravinder Chary · Co-Invited by Smt. &amp; Sri Poloju Varalaxmi-Charana Charyulu.
         </p>
         <p className="mt-1 text-xs text-[#e6c37a]/90">
           With best regards: Manthena Mallikharjun Chary &amp; Near &amp; Dear
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:mt-5">
           <button
             type="button"
             onClick={scrollToTop}
-            className="rounded-lg bg-[#e6c37a] px-5 py-2.5 text-xs font-semibold tracking-[0.16em] text-[#23100d] transition hover:bg-[#f2d493]"
+            className="min-h-[44px] rounded-lg bg-[#e6c37a] px-5 py-2.5 text-xs font-semibold tracking-[0.16em] text-[#23100d] transition hover:bg-[#f2d493]"
           >
             REVISIT THE GOPURAM
           </button>
         </div>
 
-        <p className="mt-4 text-[10px] leading-relaxed text-[#f7eed9]/50">
+        <p className="mt-3 text-[10px] leading-relaxed text-[#f7eed9]/50 sm:mt-4">
           Mahalaxmi Convention Hall A/C · Choppadandi Road, Theegalaguttapalli, Karimnagar.
         </p>
       </div>

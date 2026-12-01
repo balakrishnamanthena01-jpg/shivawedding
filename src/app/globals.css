@@ -20,8 +20,16 @@ body {
   background-color: var(--bg-temple);
   color: var(--ink-cream);
   font-family: var(--font-sans), system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+.safe-top-pad {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.safe-bottom-pad {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .font-serif-display {
