@@ -70,6 +70,10 @@ export function CelebrationsOverlay() {
                     <img
                       src={ev.image}
                       alt={ev.name}
+                      width={ev.imageWidth}
+                      height={ev.imageHeight}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </div>

@@ -38,7 +38,7 @@ export function CourtyardRitualsScene() {
   const agalBowlsRef = useRef<THREE.InstancedMesh>(null);
   const petalMeshRef = useRef<THREE.InstancedMesh>(null);
 
-  const portraitTex = useLoader(TextureLoader, "/images/story/story-4.png");
+  const portraitTex = useLoader(TextureLoader, "/images/story/story-4.webp");
   const bananaTex = useMemo(() => getBananaLeafTexture(), []);
   const woodTex = useMemo(() => getWoodTableTexture(), []);
   const tierTex = useMemo(() => getGopuramTierTexture(), []);

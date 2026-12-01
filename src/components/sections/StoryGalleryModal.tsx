@@ -56,6 +56,9 @@ export function StoryGalleryModal() {
           <img
             src={moment.photo}
             alt={moment.alt}
+            width={moment.width}
+            height={moment.height}
+            decoding="async"
             className="h-full w-full object-cover"
           />
         </div>

@@ -14,6 +14,8 @@ export interface StoryMoment {
   title: string;
   copy: string;
   photo: string;
+  width: number;
+  height: number;
   alt: string;
 }
 
@@ -28,6 +30,8 @@ export interface CelebrationEvent {
   swatches: { name: string; hex: string }[];
   courtyardTint: string;
   image: string;
+  imageWidth: number;
+  imageHeight: number;
 }
 
 export interface FeastDish {
@@ -151,7 +155,9 @@ export const STORY_MOMENTS: StoryMoment[] = [
     year: "2024",
     title: "Two paths align",
     copy: "A quiet introduction between two families grew effortlessly into hours of warm conversation.",
-    photo: "/images/story/story-2.png",
+    photo: "/images/story/story-2.webp",
+    width: 896,
+    height: 1200,
     alt: "Shivashankar and Tejashwini smiling together in warm morning courtyard sunlight",
   },
   {
@@ -160,7 +166,9 @@ export const STORY_MOMENTS: StoryMoment[] = [
     year: "2025",
     title: "Sacred beginnings",
     copy: "Walking side by side with elders' blessings and looking forward to every season ahead.",
-    photo: "/images/story/story-1.png",
+    photo: "/images/story/story-1.webp",
+    width: 1200,
+    height: 896,
     alt: "Shivashankar and Tejashwini walking together along a sunlit path at golden hour",
   },
   {
@@ -169,7 +177,9 @@ export const STORY_MOMENTS: StoryMoment[] = [
     year: "2026",
     title: "Two homes unite",
     copy: "Manthena and Nampalli families came together with garlands, sweets, and joyful laughter.",
-    photo: "/images/story/story-3.png",
+    photo: "/images/story/story-3.webp",
+    width: 1200,
+    height: 896,
     alt: "Shivashankar and Tejashwini seated beside a wedding flower garland in warm mandapam light",
   },
   {
@@ -178,7 +188,9 @@ export const STORY_MOMENTS: StoryMoment[] = [
     year: "2026",
     title: "Dhanur Lagnam",
     copy: "Counting down to 12th December 2026 at 08:47 a.m. under Utharashada Nakshatram.",
-    photo: "/images/story/story-4.png",
+    photo: "/images/story/story-4.webp",
+    width: 896,
+    height: 1200,
     alt: "Shivashankar and Tejashwini in traditional silk wedding attire in a sunlit courtyard",
   },
 ];
@@ -198,7 +210,9 @@ export const CELEBRATIONS: CelebrationEvent[] = [
       { name: "Jasmine", hex: "#F7F1E3" },
     ],
     courtyardTint: "#4a1b24",
-    image: "/images/celebrations/nichayathartham.png",
+    image: "/images/celebrations/nichayathartham.webp",
+    imageWidth: 1376,
+    imageHeight: 768,
   },
   {
     id: "haldi",
@@ -214,7 +228,9 @@ export const CELEBRATIONS: CelebrationEvent[] = [
       { name: "Ivory", hex: "#F4EAD5" },
     ],
     courtyardTint: "#4d3616",
-    image: "/images/celebrations/nalangu.png",
+    image: "/images/celebrations/nalangu.webp",
+    imageWidth: 1376,
+    imageHeight: 768,
   },
   {
     id: "sangeeth",
@@ -230,7 +246,9 @@ export const CELEBRATIONS: CelebrationEvent[] = [
       { name: "Sandstone", hex: "#C7AA86" },
     ],
     courtyardTint: "#4a1818",
-    image: "/images/celebrations/mappillai-azhaippu.png",
+    image: "/images/celebrations/mappillai-azhaippu.webp",
+    imageWidth: 1376,
+    imageHeight: 768,
   },
   {
     id: "muhurtham",
@@ -246,7 +264,9 @@ export const CELEBRATIONS: CelebrationEvent[] = [
       { name: "Kora Silk", hex: "#EFE4CC" },
     ],
     courtyardTint: "#3c2817",
-    image: "/images/celebrations/muhurtham.png",
+    image: "/images/celebrations/muhurtham.webp",
+    imageWidth: 1376,
+    imageHeight: 768,
   },
   {
     id: "vindhu",
@@ -262,7 +282,9 @@ export const CELEBRATIONS: CelebrationEvent[] = [
       { name: "Night Indigo", hex: "#1A2238" },
     ],
     courtyardTint: "#102e35",
-    image: "/images/celebrations/reception.png",
+    image: "/images/celebrations/reception.webp",
+    imageWidth: 1376,
+    imageHeight: 768,
   },
 ];
 
