@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
@@ -31,7 +31,9 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
   const groomScrollMeshRef = useRef<THREE.Mesh>(null);
   const brideScrollMeshRef = useRef<THREE.Mesh>(null);
   const lampFlamesRef = useRef<(THREE.Mesh | null)[]>([]);
-  const kolamStrokeRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const pulliInstancedRef = useRef<THREE.InstancedMesh>(null);
+  const kolamInstancedRef = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
   const kolamLastProgressSync = useRef<number>(0);
   const [hallTexturesArmed, setHallTexturesArmed] = useState(false);
   const hallArmedRef = useRef(false);
@@ -92,6 +94,35 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
   const bellSwingState = useRef([0, 0]);
   const bellVelState = useRef([0, 0]);
 
+  useLayoutEffect(() => {
+    if (pulliInstancedRef.current) {
+      for (let i = 0; i < pulliDots.length; i++) {
+        const pos = pulliDots[i];
+        dummy.position.set(pos[0], pos[1], pos[2]);
+        dummy.rotation.set(-Math.PI / 2, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        pulliInstancedRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      pulliInstancedRef.current.instanceMatrix.needsUpdate = true;
+      pulliInstancedRef.current.computeBoundingSphere();
+    }
+
+    if (kolamInstancedRef.current) {
+      for (let i = 0; i < kolamSegments.length; i++) {
+        const seg = kolamSegments[i];
+        dummy.position.set(seg.pos[0], seg.pos[1], seg.pos[2]);
+        dummy.rotation.set(-Math.PI / 2, 0, seg.rotY);
+        dummy.scale.set(seg.len, 1, 1);
+        dummy.updateMatrix();
+        kolamInstancedRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      kolamInstancedRef.current.instanceMatrix.needsUpdate = true;
+      kolamInstancedRef.current.computeBoundingSphere();
+      kolamInstancedRef.current.count = 1;
+    }
+  }, [pulliDots, kolamSegments, dummy]);
+
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
     const p = progressRef.current;
@@ -108,12 +139,12 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
     const scrollReveal = Math.min(1, thresholdP / 0.55);
     const activeReveal = Math.max(scrollReveal, kolamTraceRef.current);
 
-    for (let i = 0; i < kolamSegments.length; i++) {
-      const mesh = kolamStrokeRefs.current[i];
-      if (!mesh) continue;
-      const threshold = i / kolamSegments.length;
-      const visible = activeReveal >= threshold;
-      mesh.visible = visible;
+    if (kolamInstancedRef.current) {
+      const visibleCount = Math.min(
+        kolamSegments.length,
+        Math.floor(activeReveal * kolamSegments.length + 1e-9) + 1
+      );
+      kolamInstancedRef.current.count = visibleCount;
     }
 
     if (Math.abs(activeReveal - kolamLastProgressSync.current) > 0.04) {
@@ -129,7 +160,7 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
 
     // 3. Bell pendulum impulse
     const dt = Math.min(delta, 0.05);
-    [0, 1].forEach((idx) => {
+    for (let idx = 0; idx < 2; idx++) {
       if (bellImpulseRef.current[idx] !== 0) {
         bellVelState.current[idx] += bellImpulseRef.current[idx];
         bellImpulseRef.current[idx] = 0;
@@ -141,7 +172,7 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
       if (targetRef) {
         targetRef.rotation.z = reducedMotion ? 0 : bellSwingState.current[idx];
       }
-    });
+    }
 
     // 4. Hall pointer grazing warm light & aisle lamps (chapter 3: progress 3..4)
     const hallP = Math.max(0, Math.min(1, p - 3.0));
@@ -154,16 +185,18 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
       pointerLightRef.current.intensity = p >= 2.7 && p <= 4.1 ? 14 : 0;
     }
 
-    lampFlamesRef.current.forEach((flame, idx) => {
-      if (!flame) return;
+    const elapsed = clock.getElapsedTime();
+    for (let idx = 0; idx < lampFlamesRef.current.length; idx++) {
+      const flame = lampFlamesRef.current[idx];
+      if (!flame) continue;
       const lightAt = 0.05 + idx * 0.08;
       const lit = hallP >= lightAt || p > 4;
       flame.visible = lit;
       if (lit && !reducedMotion) {
-        const flicker = 0.9 + Math.sin(clock.getElapsedTime() * 9 + idx) * 0.14;
+        const flicker = 0.9 + Math.sin(elapsed * 9 + idx) * 0.14;
         flame.scale.setScalar(flicker);
       }
-    });
+    }
 
     // 5. Family scrolls unfurl (hallP 0.65 -> 0.95 or user gesture)
     const baseUnfurl = Math.max(0.18, Math.min(1, (hallP - 0.62) / 0.28));
@@ -230,28 +263,25 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
         <meshStandardMaterial transparent opacity={0} />
       </mesh>
 
-      {/* Kolam Pulli Dots */}
-      {pulliDots.map((pos, idx) => (
-        <mesh key={idx} position={pos} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.045, 10]} />
-          <meshStandardMaterial color="#fbf6ea" emissive="#f4e6c4" emissiveIntensity={0.35} />
-        </mesh>
-      ))}
+      {/* Kolam Pulli Dots (Instanced: 1 draw call for all 16 dots) */}
+      <instancedMesh
+        ref={pulliInstancedRef}
+        args={[undefined, undefined, pulliDots.length]}
+        frustumCulled={false}
+      >
+        <circleGeometry args={[0.045, 10]} />
+        <meshStandardMaterial color="#fbf6ea" emissive="#f4e6c4" emissiveIntensity={0.35} />
+      </instancedMesh>
 
-      {/* Kolam Baked Strokes */}
-      {kolamSegments.map((seg, idx) => (
-        <mesh
-          key={idx}
-          ref={(el) => {
-            kolamStrokeRefs.current[idx] = el;
-          }}
-          position={seg.pos}
-          rotation={[-Math.PI / 2, 0, seg.rotY]}
-        >
-          <planeGeometry args={[seg.len, 0.055]} />
-          <meshStandardMaterial color="#fcf8ee" emissive="#fff0cb" emissiveIntensity={0.4} />
-        </mesh>
-      ))}
+      {/* Kolam Baked Strokes (Instanced: 1 draw call with dynamic count reveal) */}
+      <instancedMesh
+        ref={kolamInstancedRef}
+        args={[undefined, undefined, kolamSegments.length]}
+        frustumCulled={false}
+      >
+        <planeGeometry args={[1, 0.055]} />
+        <meshStandardMaterial color="#fcf8ee" emissive="#fff0cb" emissiveIntensity={0.4} />
+      </instancedMesh>
 
       {/* Guardian Pedestals & Steps into Hall */}
       {[-3.1, 3.1].map((x, idx) => (

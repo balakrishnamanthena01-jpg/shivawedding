@@ -33,6 +33,19 @@ function CameraAndLightingController({
   const skyBottom = useMemo(() => new THREE.Color("#9bc2e6"), []);
   const fogColor = useMemo(() => new THREE.Color("#9bc2e6"), []);
   const sunColor = useMemo(() => new THREE.Color("#fff2d6"), []);
+  const lightingState = useMemo(
+    () => ({
+      skyTop,
+      skyBottom,
+      fogColor,
+      fogNear: 24,
+      fogFar: 115,
+      ambientIntensity: 0.85,
+      sunColor,
+      sunIntensity: 1.5,
+    }),
+    [skyTop, skyBottom, fogColor, sunColor]
+  );
 
   const ambientRef = useRef<THREE.AmbientLight>(null);
   const sunRef = useRef<THREE.DirectionalLight>(null);
@@ -89,16 +102,6 @@ function CameraAndLightingController({
 
     // Daylight + celebration courtyard tint interpolation
     const tint = CELEBRATIONS[activeCelebrationIdxRef.current]?.courtyardTint ?? null;
-    const lightingState = {
-      skyTop,
-      skyBottom,
-      fogColor,
-      fogNear: 24,
-      fogFar: 115,
-      ambientIntensity: 0.85,
-      sunColor,
-      sunIntensity: 1.5,
-    };
     sampleDaylight(p, tint, lightingState);
 
     if (ambientRef.current) {

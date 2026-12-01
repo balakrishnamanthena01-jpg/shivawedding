@@ -120,8 +120,10 @@ const DAY_SKY_BOTTOM = new THREE.Color("#b4d5ec");
 const HALL_DARK = new THREE.Color("#140b07");
 const DUSK_SKY_TOP = new THREE.Color("#3b1c47");
 const DUSK_SKY_BOTTOM = new THREE.Color("#e88c5d");
+const DUSK_HORIZON_WARM = new THREE.Color("#a84b3e");
 const NIGHT_SKY_TOP = new THREE.Color("#070d24");
 const NIGHT_SKY_BOTTOM = new THREE.Color("#132046");
+const _tintColor = new THREE.Color();
 
 export function sampleDaylight(
   progress: number,
@@ -172,7 +174,7 @@ export function sampleDaylight(
     // Muhurtham dusk
     const t = Math.max(0, Math.min(1, progress - 5.0));
     out.skyTop.lerpColors(DUSK_SKY_TOP, NIGHT_SKY_TOP, t * 0.5);
-    out.skyBottom.lerpColors(DUSK_SKY_BOTTOM, new THREE.Color("#a84b3e"), t * 0.6);
+    out.skyBottom.lerpColors(DUSK_SKY_BOTTOM, DUSK_HORIZON_WARM, t * 0.6);
     out.fogColor.set("#2f1826");
     out.fogNear = 18;
     out.fogFar = 95;
@@ -184,7 +186,8 @@ export function sampleDaylight(
     out.skyTop.copy(NIGHT_SKY_TOP);
     out.skyBottom.copy(NIGHT_SKY_BOTTOM);
     if (progress >= 6 && progress < 7 && celebrationTintHex) {
-      out.skyBottom.lerp(new THREE.Color(celebrationTintHex), 0.55);
+      _tintColor.set(celebrationTintHex);
+      out.skyBottom.lerp(_tintColor, 0.55);
     }
     out.fogColor.copy(out.skyBottom).multiplyScalar(0.55);
     out.fogNear = 16;

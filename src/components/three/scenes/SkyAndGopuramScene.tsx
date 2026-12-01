@@ -76,6 +76,7 @@ export function SkyLanterns() {
   const { progressRef, reducedMotion } = useJourneyCore();
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const reducedStaticDoneRef = useRef(false);
 
   const seeds = useMemo(() => {
     return Array.from({ length: LANTERN_COUNT }, (_, i) => ({
@@ -93,6 +94,7 @@ export function SkyLanterns() {
     const p = progressRef.current;
     meshRef.current.visible = p < 1.6;
     if (!meshRef.current.visible) return;
+    if (reducedMotion && reducedStaticDoneRef.current) return;
 
     const t = reducedMotion ? 0 : clock.getElapsedTime();
     for (let i = 0; i < LANTERN_COUNT; i++) {
@@ -109,6 +111,11 @@ export function SkyLanterns() {
       meshRef.current.setMatrixAt(i, dummy.matrix);
     }
     meshRef.current.instanceMatrix.needsUpdate = true;
+    if (reducedMotion) {
+      reducedStaticDoneRef.current = true;
+    } else {
+      reducedStaticDoneRef.current = false;
+    }
   });
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useRef, useState } from "react";
+import React, { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useFrame, useLoader } from "@react-three/fiber";
 import { TextureLoader } from "three";
@@ -86,6 +86,8 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const autoLightTimerRef = useRef<number>(0);
   const autoWaveDelayRef = useRef<number>(0);
+  const particlesActiveRef = useRef<boolean>(false);
+  const reducedWaveSettledRef = useRef<boolean>(false);
 
   // 5 wick positions around the Kuthuvilakku crown (z = -71)
   const wickOffsets = useMemo(
@@ -132,6 +134,30 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
   );
   const nextParticleIdx = useRef(0);
 
+  // Initialize static agal bowls once and hide dynamic flames/particles until active
+  useLayoutEffect(() => {
+    if (agalBowlsRef.current) {
+      for (let i = 0; i < courtyardLamps.length; i++) {
+        const lamp = courtyardLamps[i];
+        dummy.position.set(lamp.x, 0.06, lamp.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        agalBowlsRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      agalBowlsRef.current.instanceMatrix.needsUpdate = true;
+      agalBowlsRef.current.computeBoundingSphere();
+    }
+
+    if (agalFlamesRef.current) {
+      agalFlamesRef.current.visible = false;
+    }
+
+    if (petalMeshRef.current) {
+      petalMeshRef.current.visible = false;
+    }
+  }, [courtyardLamps, dummy]);
+
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
     const p = progressRef.current;
@@ -169,7 +195,8 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
       );
     }
 
-    // Chapter 12 (Blessings): consume bursts and animate falling rice + petals
+    // Chapter 12 (Blessings): consume bursts and animate falling rice + petals only while active
+    const hadNewBursts = burstsRef.current.length > 0;
     while (burstsRef.current.length > 0) {
       const b = burstsRef.current.shift()!;
       for (let k = 0; k < 14; k++) {
@@ -187,7 +214,8 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
       }
     }
 
-    if (petalMeshRef.current) {
+    if (petalMeshRef.current && (hadNewBursts || particlesActiveRef.current)) {
+      let anyActive = false;
       for (let i = 0; i < PETAL_COUNT; i++) {
         const pt = particles[i];
         if (pt.active) {
@@ -198,10 +226,18 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
           pt.vy -= 1.2 * dt;
           if (pt.y < 0.05 || pt.life <= 0) {
             pt.active = false;
+            dummy.position.set(0, -10, 0);
+            dummy.scale.setScalar(0.001);
+          } else {
+            anyActive = true;
+            dummy.position.set(pt.x, pt.y, pt.z);
+            dummy.rotation.set(t * 2 + i, t + i, 0);
+            dummy.scale.set(
+              pt.isRice ? 0.035 : 0.08,
+              pt.isRice ? 0.08 : 0.02,
+              pt.isRice ? 0.035 : 0.06
+            );
           }
-          dummy.position.set(pt.x, pt.y, pt.z);
-          dummy.rotation.set(t * 2 + i, t + i, 0);
-          dummy.scale.set(pt.isRice ? 0.035 : 0.08, pt.isRice ? 0.08 : 0.02, pt.isRice ? 0.035 : 0.06);
         } else {
           dummy.position.set(0, -10, 0);
           dummy.scale.setScalar(0.001);
@@ -210,9 +246,11 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
         petalMeshRef.current.setMatrixAt(i, dummy.matrix);
       }
       petalMeshRef.current.instanceMatrix.needsUpdate = true;
+      petalMeshRef.current.visible = anyActive;
+      particlesActiveRef.current = anyActive;
     }
 
-    // Chapter 13 (A Thousand Lamps): bowls + distance-wave flames
+    // Chapter 13 (A Thousand Lamps): bowls are static; animate flame wave only once wave starts
     if (p >= 11.2 && lampsWaveStartedAt === null) {
       autoWaveDelayRef.current += dt;
       if (autoWaveDelayRef.current > 2.2 || p > 11.45) {
@@ -220,42 +258,47 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
       }
     }
 
-    if (agalBowlsRef.current && agalFlamesRef.current) {
+    if (agalFlamesRef.current) {
       const waveElapsed =
         lampsWaveStartedAt !== null ? (performance.now() - lampsWaveStartedAt) / 1000 : -1;
       const scrollWaveTime = p > 11.2 ? Math.max(0, (p - 11.2) * 8) : 0;
       const effectiveWave = Math.max(waveElapsed, lampsWaveStartedAt !== null ? scrollWaveTime : -1);
-      const waveSpeed = 6.2; // meters/sec
-      let allLit = effectiveWave >= 0;
 
-      for (let i = 0; i < courtyardLamps.length; i++) {
-        const lamp = courtyardLamps[i];
-        dummy.position.set(lamp.x, 0.06, lamp.z);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.setScalar(1);
-        dummy.updateMatrix();
-        agalBowlsRef.current.setMatrixAt(i, dummy.matrix);
+      if (effectiveWave < 0) {
+        agalFlamesRef.current.visible = false;
+        reducedWaveSettledRef.current = false;
+      } else {
+        agalFlamesRef.current.visible = true;
+        if (!(reducedMotion && reducedWaveSettledRef.current)) {
+          const waveSpeed = 6.2; // meters/sec
+          let allLit = true;
 
-        const ignitionTime = lamp.dist / waveSpeed;
-        const lit = effectiveWave >= 0 && effectiveWave >= ignitionTime;
-        if (!lit) allLit = false;
+          for (let i = 0; i < courtyardLamps.length; i++) {
+            const lamp = courtyardLamps[i];
+            const ignitionTime = lamp.dist / waveSpeed;
+            const lit = effectiveWave >= ignitionTime;
+            if (!lit) allLit = false;
 
-        if (lit) {
-          const flicker = reducedMotion ? 1 : 0.88 + Math.sin(t * 10 + i * 0.7) * 0.16;
-          dummy.position.set(lamp.x, 0.19, lamp.z);
-          dummy.scale.set(1, flicker, 1);
-        } else {
-          dummy.position.set(lamp.x, -5, lamp.z);
-          dummy.scale.setScalar(0.001);
+            if (lit) {
+              const flicker = reducedMotion ? 1 : 0.88 + Math.sin(t * 10 + i * 0.7) * 0.16;
+              dummy.position.set(lamp.x, 0.19, lamp.z);
+              dummy.rotation.set(0, 0, 0);
+              dummy.scale.set(1, flicker, 1);
+            } else {
+              dummy.position.set(lamp.x, -5, lamp.z);
+              dummy.rotation.set(0, 0, 0);
+              dummy.scale.setScalar(0.001);
+            }
+            dummy.updateMatrix();
+            agalFlamesRef.current.setMatrixAt(i, dummy.matrix);
+          }
+          agalFlamesRef.current.instanceMatrix.needsUpdate = true;
+
+          if (allLit) {
+            if (reducedMotion) reducedWaveSettledRef.current = true;
+            if (!lampsWaveFinished) markThousandLampsFinished();
+          }
         }
-        dummy.updateMatrix();
-        agalFlamesRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      agalBowlsRef.current.instanceMatrix.needsUpdate = true;
-      agalFlamesRef.current.instanceMatrix.needsUpdate = true;
-
-      if (allLit && !lampsWaveFinished) {
-        markThousandLampsFinished();
       }
     }
   });
@@ -626,6 +669,7 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
           ref={petalMeshRef}
           args={[undefined, undefined, PETAL_COUNT]}
           position={[0, 0, 137]} // Particles use absolute world Z
+          frustumCulled={false}
         >
           <boxGeometry args={[1, 1, 1]} />
           <meshStandardMaterial color="#f9dca4" emissive="#f4b553" emissiveIntensity={0.45} />
@@ -660,7 +704,11 @@ export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene()
           <meshStandardMaterial color="#8f3d21" roughness={0.75} />
         </instancedMesh>
 
-        <instancedMesh ref={agalFlamesRef} args={[undefined, undefined, courtyardLamps.length]}>
+        <instancedMesh
+          ref={agalFlamesRef}
+          args={[undefined, undefined, courtyardLamps.length]}
+          frustumCulled={false}
+        >
           <coneGeometry args={[0.055, 0.17, 7]} />
           <meshStandardMaterial color="#ffefb3" emissive="#ff9d28" emissiveIntensity={3.2} />
         </instancedMesh>
