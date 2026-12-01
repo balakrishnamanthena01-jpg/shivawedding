@@ -3,13 +3,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, Flame, Sparkles, Send } from "lucide-react";
 import { CELEBRATIONS, COUPLE, DIETARY_OPTIONS, DietaryOption } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import {
+  useBlessingsState,
+  useJourneyCore,
+  useLampsFinaleState,
+} from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
 
 type RsvpStatus = "IDLE" | "SENDING" | "CONFIRMED" | "RETRY";
 
-export function RsvpOverlay() {
-  const { unlockFirstGesture } = useJourney();
+export const RsvpOverlay = React.memo(function RsvpOverlay() {
+  const { unlockFirstGesture } = useJourneyCore();
   const [name, setName] = useState("");
   const [attending, setAttending] = useState(true);
   const [guestCount, setGuestCount] = useState(2);
@@ -346,16 +350,11 @@ export function RsvpOverlay() {
       </div>
     </div>
   );
-}
+});
 
-export function BlessingsOverlay() {
-  const {
-    blessingsCount,
-    blessingLamps,
-    showerBlessing,
-    submitWrittenBlessing,
-    unlockFirstGesture,
-  } = useJourney();
+export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
+  const { showerBlessing, submitWrittenBlessing, unlockFirstGesture } = useJourneyCore();
+  const { blessingsCount, blessingLamps } = useBlessingsState();
   const [draft, setDraft] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
@@ -462,16 +461,11 @@ export function BlessingsOverlay() {
       </div>
     </div>
   );
-}
+});
 
-export function ThousandLampsOverlay() {
-  const {
-    lampsWaveStartedAt,
-    lampsWaveFinished,
-    triggerThousandLamps,
-    scrollToTop,
-    unlockFirstGesture,
-  } = useJourney();
+export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
+  const { triggerThousandLamps, scrollToTop, unlockFirstGesture } = useJourneyCore();
+  const { lampsWaveStartedAt, lampsWaveFinished } = useLampsFinaleState();
 
   return (
     <div className="pointer-events-auto mx-auto flex h-[80vh] w-full max-w-2xl flex-col items-center justify-between px-4 text-center">
@@ -532,4 +526,4 @@ export function ThousandLampsOverlay() {
       </div>
     </div>
   );
-}
+});

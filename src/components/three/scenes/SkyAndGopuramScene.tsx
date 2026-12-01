@@ -4,7 +4,7 @@ import React, { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { getGopuramTierTexture, getStoneFloorTexture, getStripedWallTexture } from "../procedural-textures";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore } from "@/lib/journey-store";
 
 interface SkyAndGopuramSceneProps {
   skyTop: THREE.Color;
@@ -73,7 +73,7 @@ export function SkyDome({ skyTop, skyBottom }: { skyTop: THREE.Color; skyBottom:
 }
 
 export function SkyLanterns() {
-  const { progressRef, reducedMotion } = useJourney();
+  const { progressRef, reducedMotion } = useJourneyCore();
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
@@ -125,7 +125,7 @@ export function SkyLanterns() {
 }
 
 function CloudBank() {
-  const { progressRef } = useJourney();
+  const { progressRef } = useJourneyCore();
   const groupRef = useRef<THREE.Group>(null);
   const puffs = useMemo(
     () => [
@@ -185,8 +185,8 @@ function PalmTree({ position, lean = 0.12 }: { position: [number, number, number
   );
 }
 
-export function GopuramAndApproach() {
-  const { progressRef } = useJourney();
+export const GopuramAndApproach = React.memo(function GopuramAndApproach() {
+  const { progressRef } = useJourneyCore();
   const groupRef = useRef<THREE.Group>(null);
   const stoneTex = useMemo(() => getStoneFloorTexture(8, 14), []);
   const stripeTex = useMemo(() => getStripedWallTexture(16), []);
@@ -286,4 +286,4 @@ export function GopuramAndApproach() {
       </group>
     </group>
   );
-}
+});

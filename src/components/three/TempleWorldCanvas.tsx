@@ -4,7 +4,7 @@ import React, { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CELEBRATIONS } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore } from "@/lib/journey-store";
 import { sampleCameraPose, sampleDaylight, CameraPose } from "./camera-path";
 import { GopuramAndApproach, SkyDome, SkyLanterns } from "./scenes/SkyAndGopuramScene";
 import { ThresholdAndHallScene } from "./scenes/ThresholdAndHallScene";
@@ -17,7 +17,7 @@ function CameraAndLightingController({
   onDprChange: (dpr: number) => void;
 }) {
   const { camera, size } = useThree();
-  const { progressRef, activeCelebrationIdx, reducedMotion } = useJourney();
+  const { progressRef, activeCelebrationIdxRef, reducedMotion } = useJourneyCore();
 
   const targetPose = useMemo<CameraPose>(
     () => ({
@@ -88,7 +88,7 @@ function CameraAndLightingController({
     }
 
     // Daylight + celebration courtyard tint interpolation
-    const tint = CELEBRATIONS[activeCelebrationIdx]?.courtyardTint ?? null;
+    const tint = CELEBRATIONS[activeCelebrationIdxRef.current]?.courtyardTint ?? null;
     const lightingState = {
       skyTop,
       skyBottom,
@@ -130,8 +130,8 @@ function CameraAndLightingController({
   );
 }
 
-export function TempleWorldCanvas() {
-  const { pointerRef, unlockFirstGesture } = useJourney();
+export const TempleWorldCanvas = React.memo(function TempleWorldCanvas() {
+  const { pointerRef, unlockFirstGesture } = useJourneyCore();
   const [dpr, setDpr] = useState(1.5);
 
   return (
@@ -171,4 +171,4 @@ export function TempleWorldCanvas() {
       </Canvas>
     </div>
   );
-}
+});

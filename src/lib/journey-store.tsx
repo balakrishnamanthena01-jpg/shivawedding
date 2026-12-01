@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useRef, useState, useCallback, useEffect } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { CHAPTERS } from "./wedding-data";
 import { templeAudio } from "./audio";
 
@@ -26,67 +34,80 @@ export interface RiceBurst {
   ny: number; // -1..1
 }
 
-interface JourneyContextValue {
-  // Mutable high-frequency refs (avoid re-renders at 60fps)
+export interface JourneyCoreValue {
   progressRef: React.MutableRefObject<number>;
   pointerRef: React.MutableRefObject<{ nx: number; ny: number; down: boolean }>;
   sectionBoundsRef: React.MutableRefObject<SectionBound[]>;
+  activeCelebrationIdxRef: React.MutableRefObject<number>;
   kolamTraceRef: React.MutableRefObject<number>;
   scrollUnfurlRef: React.MutableRefObject<[number, number]>;
   bellImpulseRef: React.MutableRefObject<[number, number]>;
   venueRotationRef: React.MutableRefObject<number>;
+  burstsRef: React.MutableRefObject<RiceBurst[]>;
+  reducedMotion: boolean;
   registerSectionEl: (id: string, el: HTMLElement | null) => void;
   recomputeBounds: () => void;
   scrollToChapter: (chapterId: string) => void;
   scrollToTop: () => void;
-
-  // UI reactive state
-  activeChapterIndex: number;
   setActiveChapterIndex: (idx: number) => void;
-  introPhase: IntroPhase;
-  setIntroPhase: (phase: IntroPhase) => void;
-  templeReady: boolean;
-  setTempleReady: (ready: boolean) => void;
-  reducedMotion: boolean;
-  muted: boolean;
-  toggleMute: () => void;
-  unlockFirstGesture: () => void;
-
-  // Chapter interactions
-  kolamProgressUi: number;
   setKolamProgressUi: (v: number) => void;
-  currentStoryMoment: number;
   setCurrentStoryMoment: (idx: number) => void;
-  galleryOpen: boolean;
-  galleryPhotoIndex: number;
   openGallery: (index: number) => void;
   closeGallery: () => void;
   setGalleryPhotoIndex: React.Dispatch<React.SetStateAction<number>>;
-
-  litWicks: number[];
+  toggleMute: () => void;
+  unlockFirstGesture: () => void;
   lightWick: (wickIndex: number) => void;
   lightNextWick: () => void;
-
-  activeCelebrationIdx: number;
   setActiveCelebrationIdx: (idx: number) => void;
-
-  servedDishesCount: number;
   serveNextDish: () => void;
   clearLeaf: () => void;
-
-  blessingsCount: number;
-  blessingLamps: BlessingLampItem[];
-  burstsRef: React.MutableRefObject<RiceBurst[]>;
   showerBlessing: (nx: number, ny: number) => void;
   submitWrittenBlessing: (text: string) => Promise<boolean>;
-
-  lampsWaveStartedAt: number | null;
-  lampsWaveFinished: boolean;
   triggerThousandLamps: () => void;
   markThousandLampsFinished: () => void;
 }
 
-const JourneyContext = createContext<JourneyContextValue | null>(null);
+interface NavStateValue {
+  activeChapterIndex: number;
+  introPhase: IntroPhase;
+  templeReady: boolean;
+  muted: boolean;
+}
+
+interface StoryStateValue {
+  currentStoryMoment: number;
+  galleryOpen: boolean;
+  galleryPhotoIndex: number;
+}
+
+interface MuhurthamStateValue {
+  litWicks: number[];
+}
+
+interface FeastStateValue {
+  servedDishesCount: number;
+}
+
+interface BlessingsCountStateValue {
+  blessingsCount: number;
+}
+
+interface LampsFinaleStateValue {
+  lampsWaveStartedAt: number | null;
+  lampsWaveFinished: boolean;
+}
+
+const JourneyCoreContext = createContext<JourneyCoreValue | null>(null);
+const NavStateContext = createContext<NavStateValue | null>(null);
+const ThresholdUiContext = createContext<number>(0);
+const StoryStateContext = createContext<StoryStateValue | null>(null);
+const MuhurthamStateContext = createContext<MuhurthamStateValue | null>(null);
+const CelebrationsStateContext = createContext<number>(0);
+const FeastStateContext = createContext<FeastStateValue | null>(null);
+const BlessingsCountContext = createContext<number>(2202);
+const BlessingLampsContext = createContext<BlessingLampItem[]>([]);
+const LampsFinaleStateContext = createContext<LampsFinaleStateValue | null>(null);
 
 function mapRange(value: number, inMin: number, inMax: number, outMin: number, outMax: number): number {
   if (inMax === inMin) return outMin;
@@ -122,6 +143,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const pointerRef = useRef<{ nx: number; ny: number; down: boolean }>({ nx: 0, ny: 0, down: false });
   const sectionBoundsRef = useRef<SectionBound[]>([]);
   const sectionElsRef = useRef<Map<string, HTMLElement>>(new Map());
+  const activeCelebrationIdxRef = useRef<number>(0);
 
   const kolamTraceRef = useRef<number>(0);
   const scrollUnfurlRef = useRef<[number, number]>([0, 0]);
@@ -142,7 +164,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const [galleryOpen, setGalleryOpen] = useState<boolean>(false);
   const [galleryPhotoIndex, setGalleryPhotoIndex] = useState<number>(0);
   const [litWicks, setLitWicks] = useState<number[]>([]);
-  const [activeCelebrationIdx, setActiveCelebrationIdx] = useState<number>(0);
+  const [activeCelebrationIdx, setActiveCelebrationIdxState] = useState<number>(0);
   const [servedDishesCount, setServedDishesCount] = useState<number>(0);
   const [blessingsCount, setBlessingsCount] = useState<number>(2202);
   const [blessingLamps, setBlessingLamps] = useState<BlessingLampItem[]>([]);
@@ -245,12 +267,15 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("resize", recomputeBounds);
   }, [recomputeBounds]);
 
-  const scrollToChapter = useCallback((chapterId: string) => {
-    const el = sectionElsRef.current.get(chapterId);
-    if (!el) return;
-    const top = el.offsetTop + 12;
-    window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
-  }, [reducedMotion]);
+  const scrollToChapter = useCallback(
+    (chapterId: string) => {
+      const el = sectionElsRef.current.get(chapterId);
+      if (!el) return;
+      const top = el.offsetTop + 12;
+      window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+    },
+    [reducedMotion]
+  );
 
   const scrollToTop = useCallback(() => {
     const gopuramEl = sectionElsRef.current.get("gopuram");
@@ -300,6 +325,11 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       }
       return prev;
     });
+  }, []);
+
+  const setActiveCelebrationIdx = useCallback((idx: number) => {
+    activeCelebrationIdxRef.current = idx;
+    setActiveCelebrationIdxState(idx);
   }, []);
 
   const serveNextDish = useCallback(() => {
@@ -387,65 +417,182 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setLampsWaveFinished(true);
   }, []);
 
+  const coreValue = useMemo<JourneyCoreValue>(
+    () => ({
+      progressRef,
+      pointerRef,
+      sectionBoundsRef,
+      activeCelebrationIdxRef,
+      kolamTraceRef,
+      scrollUnfurlRef,
+      bellImpulseRef,
+      venueRotationRef,
+      burstsRef,
+      reducedMotion,
+      registerSectionEl,
+      recomputeBounds,
+      scrollToChapter,
+      scrollToTop,
+      setActiveChapterIndex,
+      setKolamProgressUi,
+      setCurrentStoryMoment,
+      openGallery,
+      closeGallery,
+      setGalleryPhotoIndex,
+      toggleMute,
+      unlockFirstGesture,
+      lightWick,
+      lightNextWick,
+      setActiveCelebrationIdx,
+      serveNextDish,
+      clearLeaf,
+      showerBlessing,
+      submitWrittenBlessing,
+      triggerThousandLamps,
+      markThousandLampsFinished,
+    }),
+    [
+      reducedMotion,
+      registerSectionEl,
+      recomputeBounds,
+      scrollToChapter,
+      scrollToTop,
+      openGallery,
+      closeGallery,
+      toggleMute,
+      unlockFirstGesture,
+      lightWick,
+      lightNextWick,
+      setActiveCelebrationIdx,
+      serveNextDish,
+      clearLeaf,
+      showerBlessing,
+      submitWrittenBlessing,
+      triggerThousandLamps,
+      markThousandLampsFinished,
+    ]
+  );
+
+  const navValue = useMemo<NavStateValue>(
+    () => ({ activeChapterIndex, introPhase, templeReady, muted }),
+    [activeChapterIndex, introPhase, templeReady, muted]
+  );
+
+  const storyValue = useMemo<StoryStateValue>(
+    () => ({ currentStoryMoment, galleryOpen, galleryPhotoIndex }),
+    [currentStoryMoment, galleryOpen, galleryPhotoIndex]
+  );
+
+  const muhurthamValue = useMemo<MuhurthamStateValue>(
+    () => ({ litWicks }),
+    [litWicks]
+  );
+
+  const feastValue = useMemo<FeastStateValue>(
+    () => ({ servedDishesCount }),
+    [servedDishesCount]
+  );
+
+  const lampsFinaleValue = useMemo<LampsFinaleStateValue>(
+    () => ({ lampsWaveStartedAt, lampsWaveFinished }),
+    [lampsWaveStartedAt, lampsWaveFinished]
+  );
+
   return (
-    <JourneyContext.Provider
-      value={{
-        progressRef,
-        pointerRef,
-        sectionBoundsRef,
-        kolamTraceRef,
-        scrollUnfurlRef,
-        bellImpulseRef,
-        venueRotationRef,
-        registerSectionEl,
-        recomputeBounds,
-        scrollToChapter,
-        scrollToTop,
-        activeChapterIndex,
-        setActiveChapterIndex,
-        introPhase,
-        setIntroPhase,
-        templeReady,
-        setTempleReady,
-        reducedMotion,
-        muted,
-        toggleMute,
-        unlockFirstGesture,
-        kolamProgressUi,
-        setKolamProgressUi,
-        currentStoryMoment,
-        setCurrentStoryMoment,
-        galleryOpen,
-        galleryPhotoIndex,
-        openGallery,
-        closeGallery,
-        setGalleryPhotoIndex,
-        litWicks,
-        lightWick,
-        lightNextWick,
-        activeCelebrationIdx,
-        setActiveCelebrationIdx,
-        servedDishesCount,
-        serveNextDish,
-        clearLeaf,
-        blessingsCount,
-        blessingLamps,
-        burstsRef,
-        showerBlessing,
-        submitWrittenBlessing,
-        lampsWaveStartedAt,
-        lampsWaveFinished,
-        triggerThousandLamps,
-        markThousandLampsFinished,
-      }}
-    >
-      {children}
-    </JourneyContext.Provider>
+    <JourneyCoreContext.Provider value={coreValue}>
+      <NavStateContext.Provider value={navValue}>
+        <ThresholdUiContext.Provider value={kolamProgressUi}>
+          <StoryStateContext.Provider value={storyValue}>
+            <MuhurthamStateContext.Provider value={muhurthamValue}>
+              <CelebrationsStateContext.Provider value={activeCelebrationIdx}>
+                <FeastStateContext.Provider value={feastValue}>
+                  <BlessingsCountContext.Provider value={blessingsCount}>
+                    <BlessingLampsContext.Provider value={blessingLamps}>
+                      <LampsFinaleStateContext.Provider value={lampsFinaleValue}>
+                        {children}
+                      </LampsFinaleStateContext.Provider>
+                    </BlessingLampsContext.Provider>
+                  </BlessingsCountContext.Provider>
+                </FeastStateContext.Provider>
+              </CelebrationsStateContext.Provider>
+            </MuhurthamStateContext.Provider>
+          </StoryStateContext.Provider>
+        </ThresholdUiContext.Provider>
+      </NavStateContext.Provider>
+    </JourneyCoreContext.Provider>
   );
 }
 
-export function useJourney() {
-  const ctx = useContext(JourneyContext);
-  if (!ctx) throw new Error("useJourney must be used within JourneyProvider");
+export function useJourneyCore(): JourneyCoreValue {
+  const ctx = useContext(JourneyCoreContext);
+  if (!ctx) throw new Error("useJourneyCore must be used within JourneyProvider");
   return ctx;
+}
+
+export function useNavState(): NavStateValue {
+  const ctx = useContext(NavStateContext);
+  if (!ctx) throw new Error("useNavState must be used within JourneyProvider");
+  return ctx;
+}
+
+export function useKolamProgressUi(): number {
+  return useContext(ThresholdUiContext);
+}
+
+export function useStoryState(): StoryStateValue {
+  const ctx = useContext(StoryStateContext);
+  if (!ctx) throw new Error("useStoryState must be used within JourneyProvider");
+  return ctx;
+}
+
+export function useMuhurthamState(): MuhurthamStateValue {
+  const ctx = useContext(MuhurthamStateContext);
+  if (!ctx) throw new Error("useMuhurthamState must be used within JourneyProvider");
+  return ctx;
+}
+
+export function useCelebrationIdx(): number {
+  return useContext(CelebrationsStateContext);
+}
+
+export function useFeastState(): FeastStateValue {
+  const ctx = useContext(FeastStateContext);
+  if (!ctx) throw new Error("useFeastState must be used within JourneyProvider");
+  return ctx;
+}
+
+export function useBlessingsCount(): number {
+  return useContext(BlessingsCountContext);
+}
+
+export function useBlessingLamps(): BlessingLampItem[] {
+  return useContext(BlessingLampsContext);
+}
+
+export function useBlessingsState() {
+  return {
+    blessingsCount: useBlessingsCount(),
+    blessingLamps: useBlessingLamps(),
+  };
+}
+
+export function useLampsFinaleState(): LampsFinaleStateValue {
+  const ctx = useContext(LampsFinaleStateContext);
+  if (!ctx) throw new Error("useLampsFinaleState must be used within JourneyProvider");
+  return ctx;
+}
+
+/** Backwards-compatible combined hook (prefer targeted slice hooks to avoid cross-chapter re-renders). */
+export function useJourney() {
+  return {
+    ...useJourneyCore(),
+    ...useNavState(),
+    kolamProgressUi: useKolamProgressUi(),
+    ...useStoryState(),
+    ...useMuhurthamState(),
+    activeCelebrationIdx: useCelebrationIdx(),
+    ...useFeastState(),
+    ...useBlessingsState(),
+    ...useLampsFinaleState(),
+  };
 }

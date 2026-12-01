@@ -3,10 +3,11 @@
 import React, { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { STORY_MOMENTS } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore, useStoryState } from "@/lib/journey-store";
 
-export function StoryGalleryModal() {
-  const { galleryOpen, galleryPhotoIndex, setGalleryPhotoIndex, closeGallery } = useJourney();
+export const StoryGalleryModal = React.memo(function StoryGalleryModal() {
+  const { setGalleryPhotoIndex, closeGallery } = useJourneyCore();
+  const { galleryOpen, galleryPhotoIndex } = useStoryState();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -99,4 +100,4 @@ export function StoryGalleryModal() {
       </div>
     </div>
   );
-}
+});

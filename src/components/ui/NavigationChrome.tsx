@@ -3,17 +3,11 @@
 import React, { useState } from "react";
 import { Volume2, VolumeX, Menu, X, Compass } from "lucide-react";
 import { CHAPTERS, COUPLE } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore, useNavState } from "@/lib/journey-store";
 
-export function NavigationChrome() {
-  const {
-    activeChapterIndex,
-    scrollToChapter,
-    scrollToTop,
-    muted,
-    toggleMute,
-    unlockFirstGesture,
-  } = useJourney();
+export const NavigationChrome = React.memo(function NavigationChrome() {
+  const { scrollToChapter, scrollToTop, toggleMute, unlockFirstGesture } = useJourneyCore();
+  const { activeChapterIndex, muted } = useNavState();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -146,4 +140,4 @@ export function NavigationChrome() {
       </aside>
     </>
   );
-}
+});

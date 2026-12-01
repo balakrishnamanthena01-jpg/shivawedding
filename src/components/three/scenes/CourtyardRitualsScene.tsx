@@ -11,7 +11,13 @@ import {
   getStripedWallTexture,
   getWoodTableTexture,
 } from "../procedural-textures";
-import { useJourney } from "@/lib/journey-store";
+import {
+  useBlessingLamps,
+  useFeastState,
+  useJourneyCore,
+  useLampsFinaleState,
+  useMuhurthamState,
+} from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
 
 function FallbackShrinePortrait() {
@@ -33,23 +39,22 @@ function ShrinePortrait() {
   );
 }
 
-export function CourtyardRitualsScene() {
+export const CourtyardRitualsScene = React.memo(function CourtyardRitualsScene() {
   const {
     progressRef,
     venueRotationRef,
-    litWicks,
     lightWick,
     lightNextWick,
-    servedDishesCount,
     serveNextDish,
-    blessingLamps,
     burstsRef,
-    lampsWaveStartedAt,
-    lampsWaveFinished,
     triggerThousandLamps,
     markThousandLampsFinished,
     reducedMotion,
-  } = useJourney();
+  } = useJourneyCore();
+  const { litWicks } = useMuhurthamState();
+  const { servedDishesCount } = useFeastState();
+  const blessingLamps = useBlessingLamps();
+  const { lampsWaveStartedAt, lampsWaveFinished } = useLampsFinaleState();
 
   const groupRef = useRef<THREE.Group>(null);
   const dioramaRef = useRef<THREE.Group>(null);
@@ -662,4 +667,4 @@ export function CourtyardRitualsScene() {
       </group>
     </group>
   );
-}
+});

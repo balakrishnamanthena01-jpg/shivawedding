@@ -6,7 +6,7 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import { TextureLoader } from "three";
 import { STORY_MOMENTS } from "@/lib/wedding-data";
 import { getStoneFloorTexture } from "../procedural-textures";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore } from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
 
 function FallbackPhotoSurface() {
@@ -111,8 +111,8 @@ function HangingPhotoFrame({
   );
 }
 
-export function CourtyardStoryScene() {
-  const { progressRef, openGallery, setCurrentStoryMoment } = useJourney();
+export const CourtyardStoryScene = React.memo(function CourtyardStoryScene() {
+  const { progressRef, openGallery, setCurrentStoryMoment } = useJourneyCore();
   const groupRef = useRef<THREE.Group>(null);
   const [storyTexturesArmed, setStoryTexturesArmed] = useState(false);
   const storyArmedRef = useRef(false);
@@ -227,4 +227,4 @@ export function CourtyardStoryScene() {
       </group>
     </group>
   );
-}
+});

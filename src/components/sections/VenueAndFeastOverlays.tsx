@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { RotateCcw, RotateCw, MapPin, Phone, MessageCircle, Plus, Minus, Utensils } from "lucide-react";
 import { FEAST_MENU, VENUE_DETAILS } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import { useFeastState, useJourneyCore } from "@/lib/journey-store";
 
-export function VenueOverlay() {
-  const { venueRotationRef, unlockFirstGesture } = useJourney();
+export const VenueOverlay = React.memo(function VenueOverlay() {
+  const { venueRotationRef, unlockFirstGesture } = useJourneyCore();
   const [travelOpen, setTravelOpen] = useState(false);
 
   const rotateBy = (delta: number) => {
@@ -103,10 +103,11 @@ export function VenueOverlay() {
       </div>
     </div>
   );
-}
+});
 
-export function FeastOverlay() {
-  const { servedDishesCount, serveNextDish, clearLeaf, unlockFirstGesture } = useJourney();
+export const FeastOverlay = React.memo(function FeastOverlay() {
+  const { serveNextDish, clearLeaf, unlockFirstGesture } = useJourneyCore();
+  const { servedDishesCount } = useFeastState();
   const total = FEAST_MENU.length;
   const isComplete = servedDishesCount >= total;
   const activeDish = servedDishesCount > 0 ? FEAST_MENU[servedDishesCount - 1] : null;
@@ -176,4 +177,4 @@ export function FeastOverlay() {
       </div>
     </div>
   );
-}
+});

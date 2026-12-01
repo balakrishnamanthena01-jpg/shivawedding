@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Calendar, Download, Flame } from "lucide-react";
 import { MUHURTHAM_MEDALLIONS, MUHURTHAM_RECORD } from "@/lib/wedding-data";
 import { buildGoogleCalendarUrl, downloadIcsFile } from "@/lib/calendar";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore, useMuhurthamState } from "@/lib/journey-store";
 
 interface CountdownParts {
   days: number;
@@ -24,8 +24,9 @@ function computeCountdown(): CountdownParts {
   return { days, hours, minutes, seconds };
 }
 
-export function MuhurthamOverlay() {
-  const { litWicks, lightNextWick, unlockFirstGesture } = useJourney();
+export const MuhurthamOverlay = React.memo(function MuhurthamOverlay() {
+  const { lightNextWick, unlockFirstGesture } = useJourneyCore();
+  const { litWicks } = useMuhurthamState();
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [countdown, setCountdown] = useState<CountdownParts>(() => computeCountdown());
 
@@ -143,4 +144,4 @@ export function MuhurthamOverlay() {
       )}
     </div>
   );
-}
+});

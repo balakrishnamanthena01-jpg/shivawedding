@@ -8,10 +8,10 @@ import {
   getOlaiTexture,
   getStoneFloorTexture,
 } from "../procedural-textures";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore } from "@/lib/journey-store";
 import { templeAudio } from "@/lib/audio";
 
-export function ThresholdAndHallScene() {
+export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene() {
   const {
     progressRef,
     pointerRef,
@@ -20,7 +20,7 @@ export function ThresholdAndHallScene() {
     scrollUnfurlRef,
     bellImpulseRef,
     reducedMotion,
-  } = useJourney();
+  } = useJourneyCore();
 
   const groupRef = useRef<THREE.Group>(null);
   const leftDoorRef = useRef<THREE.Group>(null);
@@ -503,4 +503,4 @@ export function ThresholdAndHallScene() {
       </group>
     </group>
   );
-}
+});

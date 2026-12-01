@@ -1,14 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { RotateCw } from "lucide-react";
 import { CELEBRATIONS } from "@/lib/wedding-data";
-import { useJourney } from "@/lib/journey-store";
+import { useJourneyCore } from "@/lib/journey-store";
 
-export function CelebrationsOverlay() {
-  const { activeCelebrationIdx, setActiveCelebrationIdx, reducedMotion } = useJourney();
+export const CelebrationsOverlay = React.memo(function CelebrationsOverlay() {
+  const { activeCelebrationIdxRef, setActiveCelebrationIdx, reducedMotion } = useJourneyCore();
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
-  const [tilts, setTilts] = useState<Record<string, { rx: number; ry: number }>>({});
+  const cardTiltRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const resetCardTilt = (id: string) => {
+    const el = cardTiltRefs.current[id];
+    if (!el) return;
+    el.style.setProperty("--tilt-rx", "0deg");
+    el.style.setProperty("--tilt-ry", "0deg");
+  };
 
   return (
     <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col items-center px-4">
@@ -27,40 +34,48 @@ export function CelebrationsOverlay() {
         onScroll={(e) => {
           const el = e.currentTarget;
           const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth * 0.72));
-          if (idx >= 0 && idx < CELEBRATIONS.length && idx !== activeCelebrationIdx) {
+          if (idx >= 0 && idx < CELEBRATIONS.length && idx !== activeCelebrationIdxRef.current) {
             setActiveCelebrationIdx(idx);
           }
         }}
       >
         {CELEBRATIONS.map((ev, idx) => {
           const isFlipped = Boolean(flipped[ev.id]);
-          const tilt = tilts[ev.id] ?? { rx: 0, ry: 0 };
 
           return (
             <article
               key={ev.id}
-              onMouseEnter={() => setActiveCelebrationIdx(idx)}
-              onFocusCapture={() => setActiveCelebrationIdx(idx)}
-              onMouseMove={(e) => {
-                if (reducedMotion || isFlipped) return;
+              onMouseEnter={() => {
+                if (idx !== activeCelebrationIdxRef.current) {
+                  setActiveCelebrationIdx(idx);
+                }
+              }}
+              onFocusCapture={() => {
+                if (idx !== activeCelebrationIdxRef.current) {
+                  setActiveCelebrationIdx(idx);
+                }
+              }}
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse" || reducedMotion || isFlipped) return;
+                const tiltEl = cardTiltRefs.current[ev.id];
+                if (!tiltEl) return;
                 const rect = e.currentTarget.getBoundingClientRect();
                 const nx = (e.clientX - rect.left) / rect.width - 0.5;
                 const ny = (e.clientY - rect.top) / rect.height - 0.5;
-                setTilts((prev) => ({
-                  ...prev,
-                  [ev.id]: { rx: -ny * 7, ry: nx * 9 },
-                }));
+                tiltEl.style.setProperty("--tilt-rx", `${(-ny * 7).toFixed(2)}deg`);
+                tiltEl.style.setProperty("--tilt-ry", `${(nx * 9).toFixed(2)}deg`);
               }}
-              onMouseLeave={() =>
-                setTilts((prev) => ({ ...prev, [ev.id]: { rx: 0, ry: 0 } }))
-              }
+              onPointerLeave={() => resetCardTilt(ev.id)}
               className="perspective-1200 w-[76vw] max-w-[280px] shrink-0 snap-center lg:w-auto lg:max-w-none"
             >
               <div
+                ref={(el) => {
+                  cardTiltRefs.current[ev.id] = el;
+                }}
                 style={{
-                  transform: `rotateX(${tilt.rx}deg) rotateY(${
-                    isFlipped ? 180 : tilt.ry
-                  }deg)`,
+                  transform: isFlipped
+                    ? "rotateX(0deg) rotateY(180deg)"
+                    : "rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg))",
                 }}
                 className="preserve-3d relative h-[370px] w-full transition-transform duration-500"
               >
@@ -92,9 +107,10 @@ export function CelebrationsOverlay() {
                       <p className="text-[11px] text-[#5c3930]">{ev.timeLabel}</p>
                       <button
                         type="button"
-                        onClick={() =>
-                          setFlipped((prev) => ({ ...prev, [ev.id]: true }))
-                        }
+                        onClick={() => {
+                          resetCardTilt(ev.id);
+                          setFlipped((prev) => ({ ...prev, [ev.id]: true }));
+                        }}
                         className="mt-2.5 inline-flex w-full items-center justify-between border-t border-[#2b1512]/15 pt-2 text-left text-[11px] font-semibold text-[#6e1f27] hover:text-[#9c2b36]"
                       >
                         <span>Venue &amp; dress code</span>
@@ -137,9 +153,10 @@ export function CelebrationsOverlay() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      setFlipped((prev) => ({ ...prev, [ev.id]: false }))
-                    }
+                    onClick={() => {
+                      resetCardTilt(ev.id);
+                      setFlipped((prev) => ({ ...prev, [ev.id]: false }));
+                    }}
                     className="inline-flex w-full items-center justify-between border-t border-[#e6c37a]/25 pt-2.5 text-xs font-medium text-[#e6c37a] hover:text-[#f7eed9]"
                   >
                     <span>Meaning &amp; schedule</span>
@@ -153,4 +170,4 @@ export function CelebrationsOverlay() {
       </div>
     </div>
   );
-}
+});
