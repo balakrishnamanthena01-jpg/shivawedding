@@ -433,7 +433,7 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
           lampsWaveFinished || lampsWaveStartedAt !== null ? "opacity-100" : "opacity-90"
         }`}
       >
-        <p className="font-serif-display text-3xl text-[#f7e3b5] sm:text-5xl">
+        <p className="font-serif-display text-2xl uppercase tracking-[0.05em] text-[#f7e3b5] sm:text-4xl">
           {COUPLE.groomFirst} &amp; {COUPLE.brideFirst}
         </p>
         <p className="mt-1 text-[11px] tracking-[0.18em] text-[#e6c37a] sm:text-xs sm:tracking-[0.22em]">
@@ -457,7 +457,7 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
         </div>
 
         <p className="mt-3 text-[10px] leading-relaxed text-[#f7eed9]/50 sm:mt-4">
-          Mahalaxmi Convention Hall A/C · Choppadandi Road, Theegalaguttapalli, Karimnagar.
+          Mahalaxmi Function Hall (Convention A/C) · Choppadandi Road, Theegalaguttapalli, Karimnagar.
         </p>
       </div>
     </div>

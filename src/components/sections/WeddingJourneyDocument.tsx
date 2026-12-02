@@ -4,8 +4,8 @@ import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
-import { ArrowDown, Bell, Sparkles, Images } from "lucide-react";
-import { CHAPTERS, COUPLE, STORY_MOMENTS } from "@/lib/wedding-data";
+import { ArrowDown, Bell, Sparkles, Images, MapPin } from "lucide-react";
+import { CHAPTERS, COUPLE, STORY_MOMENTS, VENUE_DETAILS } from "@/lib/wedding-data";
 import {
   computeRailPosition,
   useJourneyCore,
@@ -44,7 +44,7 @@ const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
       }}
       className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/90 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60 sm:bg-[#220f0d]/80 sm:backdrop-blur-md"
     >
-      <span>{introPhase === "LOADING" ? "PREPARING TEMPLE…" : "ENTER THE TEMPLE"}</span>
+      <span>{introPhase === "LOADING" ? "PREPARING INVITATION…" : "OPEN THE INVITATION"}</span>
       <ArrowDown className="h-3.5 w-3.5" />
     </button>
   );
@@ -345,7 +345,7 @@ export function WeddingJourneyDocument() {
             <span className="hidden h-px w-10 bg-[#e6c37a]/60 sm:block" />
           </div>
 
-          <h1 className="font-serif-display text-[clamp(2.15rem,8.5vw,4.5rem)] font-normal leading-[1.08] tracking-wide text-[#f7e7c4] drop-shadow-[0_4px_24px_rgba(18,11,8,0.45)]">
+          <h1 className="font-serif-display select-none bg-transparent text-[clamp(1.7rem,6.8vw,4.15rem)] font-normal uppercase leading-[1.12] tracking-[0.06em] text-[#f7e7c4] [text-shadow:0_2px_10px_rgba(18,11,8,0.45)]">
             {COUPLE.groomFirst} <span className="italic text-[#e6c37a]">&amp;</span> {COUPLE.brideFirst}
           </h1>
 
@@ -358,11 +358,20 @@ export function WeddingJourneyDocument() {
           <p className="mt-1 text-[10px] tracking-[0.16em] text-[#e6c37a]/90 sm:text-[11px] sm:tracking-[0.18em]">
             {COUPLE.nakshatramLine}
           </p>
+          <a
+            href={VENUE_DETAILS.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2.5 inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border border-[#e6c37a]/35 bg-[#1b0c0a]/55 px-3.5 py-1.5 text-[10px] font-medium tracking-[0.12em] text-[#f7eed9]/95 transition hover:border-[#e6c37a] hover:text-[#e6c37a] sm:text-[11px] sm:tracking-[0.15em]"
+          >
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#e6c37a]" />
+            <span>{COUPLE.venueShort}</span>
+          </a>
 
           <div className="mt-7 flex flex-col items-center gap-3 sm:mt-8">
             <OpeningEntranceButton />
-            <p className="text-[10px] tracking-[0.24em] text-[#f7eed9]/75">
-              SOUND ON FOR THE FULL EXPERIENCE
+            <p className="rounded-full bg-[#180c09]/70 px-3.5 py-1 text-[10px] tracking-[0.18em] text-[#f7eed9]/90 sm:backdrop-blur-sm">
+              OR SCROLL DOWN TO OPEN THE INVITATION
             </p>
           </div>
         </div>
@@ -377,10 +386,10 @@ export function WeddingJourneyDocument() {
         className="pointer-events-none relative flex flex-col items-center justify-between px-4 pb-12 pt-20 text-center sm:py-24"
       >
         <div className="mt-2 sm:mt-4">
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-[#281512] drop-shadow-[0_1px_6px_rgba(255,255,255,0.65)] sm:text-[11px] sm:tracking-[0.26em]">
-            WEDDING INVITATION · MANTHENA &amp; NAMPALLI FAMILIES
+          <p className="inline-block rounded-full border border-[#e6c37a]/35 bg-[#180c09]/78 px-4 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#e6c37a] shadow-md sm:text-[11px] sm:tracking-[0.24em]">
+            WEDDING INVITATION FROM MANTHENA &amp; NAMPALLI FAMILIES
           </p>
-          <p className="font-serif-display mt-1 text-[clamp(1.9rem,7.2vw,3.75rem)] leading-tight text-[#fbf3e1] drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">
+          <p className="font-serif-display mt-1.5 select-none bg-transparent text-[clamp(1.6rem,6vw,3.45rem)] uppercase leading-tight tracking-[0.05em] text-[#fbf3e1] [text-shadow:0_2px_12px_rgba(0,0,0,0.55)]">
             {COUPLE.groomFirst} <span className="italic text-[#e6c37a]">&amp;</span> {COUPLE.brideFirst}
           </p>
         </div>
@@ -395,6 +404,15 @@ export function WeddingJourneyDocument() {
           <p className="mt-1 text-[10px] tracking-[0.16em] text-[#f7eed9]/80 sm:tracking-[0.2em]">
             {COUPLE.nakshatramLine}
           </p>
+          <a
+            href={VENUE_DETAILS.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto mt-1.5 inline-flex items-center justify-center gap-1 text-[10px] tracking-[0.12em] text-[#e6c37a]/95 underline decoration-[#e6c37a]/40 underline-offset-4 hover:text-[#f7eed9] sm:text-[11px]"
+          >
+            <MapPin className="h-3 w-3 shrink-0" />
+            <span>{VENUE_DETAILS.name} · {VENUE_DETAILS.address}</span>
+          </a>
           <p className="mt-2 text-[10px] tracking-[0.28em] text-[#f7eed9]/75">SCROLL ON</p>
         </div>
       </section>

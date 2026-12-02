@@ -54,14 +54,15 @@ export interface MedallionInfo {
 }
 
 export const COUPLE = {
-  groomFirst: "Shivashankar",
-  brideFirst: "Tejashwini",
+  groomFirst: "SHIVASHANKAR",
+  brideFirst: "TEJASHWINI",
   monogram: "S & T",
   blessingsLine: "Sreerasthu ! · Shubhamasthu !! · Kalyamasthu !!!",
   tagline: "We solicit your gracious presence",
   dateShort: "12 DECEMBER 2026 · 08:47 AM · KARIMNAGAR",
   dateLong: "SATURDAY · 12 DECEMBER, 2026 · 08:47 AM · KARIMNAGAR",
   nakshatramLine: "Utharashada Nakshatram · Dhanur Lagnam",
+  venueShort: "MAHALAXMI FUNCTION HALL (CONVENTION A/C) · CHOPPADANDI RD, THEEGALAGUTTAPALLI, KARIMNAGAR",
   city: "Karimnagar",
   groomFamily: {
     heading: "THE GROOM'S FAMILY",
@@ -218,7 +219,7 @@ export const CELEBRATIONS: CelebrationEvent[] = [
 
 export const VENUE_DETAILS = {
   eyebrow: "THE VENUE",
-  name: "Mahalaxmi Convention Hall A/C",
+  name: "Mahalaxmi Function Hall (Convention A/C)",
   address: "Choppadandi Road, Theegalaguttapalli, Karimnagar, Telangana",
   mapsUrl:
     "https://maps.google.com/?q=Mahalaxmi+Convention+Hall+Choppadandi+Road+Theegalaguttapalli+Karimnagar",
