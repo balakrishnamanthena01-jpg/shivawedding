@@ -2,7 +2,7 @@
 
 import React, { Suspense, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { TextureLoader } from "three";
 import { STORY_MOMENTS } from "@/lib/wedding-data";
 import { getStoneFloorTexture } from "../procedural-textures";
@@ -20,11 +20,14 @@ function FallbackPhotoSurface() {
 
 function PhotoSurface({ photoUrl }: { photoUrl: string }) {
   const tex = useLoader(TextureLoader, photoUrl);
+  const { gl } = useThree();
   useMemo(() => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.needsUpdate = true;
-  }, [tex]);
+  }, [tex, gl]);
   return (
     <mesh position={[0, 0, 0.046]}>
       <planeGeometry args={[1.82, 1.32]} />

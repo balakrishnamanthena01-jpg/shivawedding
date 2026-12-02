@@ -2,7 +2,7 @@
 
 import React, { Suspense, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { TextureLoader } from "three";
 import { FEAST_MENU } from "@/lib/wedding-data";
 import {
@@ -31,12 +31,14 @@ function FallbackShrinePortrait() {
 
 function ShrinePortrait() {
   const portraitTex = useLoader(TextureLoader, "/images/story/story-4.webp");
+  const { gl } = useThree();
   useLayoutEffect(() => {
-    if (portraitTex.colorSpace !== THREE.SRGBColorSpace) {
-      portraitTex.colorSpace = THREE.SRGBColorSpace;
-      portraitTex.needsUpdate = true;
-    }
-  }, [portraitTex]);
+    portraitTex.colorSpace = THREE.SRGBColorSpace;
+    portraitTex.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
+    portraitTex.minFilter = THREE.LinearMipmapLinearFilter;
+    portraitTex.magFilter = THREE.LinearFilter;
+    portraitTex.needsUpdate = true;
+  }, [portraitTex, gl]);
 
   return (
     <mesh position={[0, 2.1, 0.1]}>

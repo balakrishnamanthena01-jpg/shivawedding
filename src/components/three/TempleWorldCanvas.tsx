@@ -63,20 +63,21 @@ function CameraAndLightingController({
     const p = progressRef.current;
     const aspect = size.width / Math.max(1, size.height);
 
-    // Adaptive DPR after sustained performance changes
-    if (delta > 0.036) {
+    // Adaptive DPR only after sustained heavy frame drops — keep Retina clarity intact
+    if (delta > 0.048) {
       slowFrames.current += 1;
       fastFrames.current = 0;
-      if (slowFrames.current > 24 && currentDpr.current > 1.0) {
-        currentDpr.current = Math.max(1.0, currentDpr.current - 0.25);
+      if (slowFrames.current > 45 && currentDpr.current > 1.35) {
+        currentDpr.current = Math.max(1.35, currentDpr.current - 0.15);
         onDprChange(currentDpr.current);
         slowFrames.current = 0;
       }
-    } else if (delta < 0.019) {
+    } else if (delta < 0.022) {
       fastFrames.current += 1;
       slowFrames.current = 0;
-      const maxDpr = size.width < 768 ? 1.5 : 1.75;
-      if (fastFrames.current > 90 && currentDpr.current < maxDpr) {
+      const nativeCap = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1.5) : 2;
+      const maxDpr = size.width < 768 ? Math.min(1.75, nativeCap) : nativeCap;
+      if (fastFrames.current > 60 && currentDpr.current < maxDpr) {
         currentDpr.current = Math.min(maxDpr, currentDpr.current + 0.25);
         onDprChange(currentDpr.current);
         fastFrames.current = 0;
@@ -139,9 +140,9 @@ function CameraAndLightingController({
 export const TempleWorldCanvas = React.memo(function TempleWorldCanvas() {
   const { pointerRef, unlockFirstGesture } = useJourneyCore();
   const [dpr, setDpr] = useState(() => {
-    if (typeof window === "undefined") return 1.25;
-    const nativeDpr = window.devicePixelRatio || 1;
-    return window.innerWidth < 768 ? Math.min(1.25, nativeDpr) : Math.min(1.5, nativeDpr);
+    if (typeof window === "undefined") return 1.5;
+    const nativeDpr = window.devicePixelRatio || 1.5;
+    return window.innerWidth < 768 ? Math.min(1.75, nativeDpr) : Math.min(2, nativeDpr);
   });
 
   return (

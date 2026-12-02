@@ -156,8 +156,8 @@ export const STORY_MOMENTS: StoryMoment[] = [
     title: "Garlands of Promise",
     copy: "Chi. Shivashankar Chary and Chi. La. Sow. Tejashwini exchanged rose garlands and warm vows beneath the floral mandapam.",
     photo: "/images/story/ppa00058.webp",
-    width: 1600,
-    height: 1067,
+    width: 2047,
+    height: 1365,
     alt: "Shivashankar and Tejashwini wearing red rose garlands beneath the floral mandapam",
   },
   {
@@ -167,8 +167,8 @@ export const STORY_MOMENTS: StoryMoment[] = [
     title: "With Elders' Grace",
     copy: "Surrounded by Smt. & Sri Manthena Vijaya, Bhoolaxmi-Ravinder Chary (Rajayogi), Mallikharjun Chary, and loved ones.",
     photo: "/images/story/shivafamily.webp",
-    width: 1600,
-    height: 1067,
+    width: 2047,
+    height: 1365,
     alt: "Shivashankar and Tejashwini with the Manthena family and elders at the engagement ceremony",
   },
   {
@@ -178,8 +178,8 @@ export const STORY_MOMENTS: StoryMoment[] = [
     title: "Two Families, One Home",
     copy: "Joined by Sri Nampalli Damodhara Chary, Smt. Vimala, and dear family celebrating the joyful union of two homes.",
     photo: "/images/story/ppa09781.webp",
-    width: 1600,
-    height: 1067,
+    width: 2047,
+    height: 1365,
     alt: "Shivashankar and Tejashwini with the Nampalli family and loved ones",
   },
   {
@@ -189,8 +189,8 @@ export const STORY_MOMENTS: StoryMoment[] = [
     title: "Toward Sumuhurtham",
     copy: "Hand in hand toward Utharashada Nakshatram, Dhanur Lagnam at Mahalaxmi Convention Hall A/C, Theegalaguttapalli.",
     photo: "/images/story/hh_05242.webp",
-    width: 1600,
-    height: 1067,
+    width: 2047,
+    height: 1365,
     alt: "Shivashankar and Tejashwini holding hands in an evening sky portrait",
   },
 ];

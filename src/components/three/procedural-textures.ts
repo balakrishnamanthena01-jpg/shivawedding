@@ -19,6 +19,7 @@ function cached(key: string, builder: () => HTMLCanvasElement, repeat?: [number,
   const canvas = builder();
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   if (repeat) {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
