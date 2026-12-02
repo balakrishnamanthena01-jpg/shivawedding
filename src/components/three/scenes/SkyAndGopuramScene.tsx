@@ -25,12 +25,25 @@ export function SkyDome({ skyTop, skyBottom }: { skyTop: THREE.Color; skyBottom:
     []
   );
 
-  useFrame(({ camera }) => {
-    if (!matRef.current) return;
-    matRef.current.uniforms.uTop.value.copy(skyTop);
-    matRef.current.uniforms.uBottom.value.copy(skyBottom);
+  useFrame(() => {
+    const mat = matRef.current;
+    if (!mat) return;
+    const uTop = mat.uniforms.uTop.value as THREE.Color;
+    const uBottom = mat.uniforms.uBottom.value as THREE.Color;
+    if (
+      Math.abs(uTop.r - skyTop.r) < 1e-4 &&
+      Math.abs(uTop.g - skyTop.g) < 1e-4 &&
+      Math.abs(uTop.b - skyTop.b) < 1e-4 &&
+      Math.abs(uBottom.r - skyBottom.r) < 1e-4 &&
+      Math.abs(uBottom.g - skyBottom.g) < 1e-4 &&
+      Math.abs(uBottom.b - skyBottom.b) < 1e-4
+    ) {
+      return;
+    }
+    uTop.copy(skyTop);
+    uBottom.copy(skyBottom);
     const lum = skyTop.r * 0.3 + skyTop.g * 0.59 + skyTop.b * 0.11;
-    matRef.current.uniforms.uNight.value = Math.max(0, Math.min(1, 1 - lum * 4));
+    mat.uniforms.uNight.value = Math.max(0, Math.min(1, 1 - lum * 4));
   });
 
   return (

@@ -95,15 +95,9 @@ export function sampleCameraPose(progress: number, aspect: number, out: CameraPo
   // Portrait phone framing adjustment
   if (aspect < 0.85) {
     const portraitFactor = Math.min(1, (0.85 - aspect) / 0.4);
-    out.position.z += portraitFactor * 5.2;
+    out.position.z += portraitFactor * 3.8;
     out.position.y += portraitFactor * 0.45;
-    out.fov = Math.min(62, out.fov + portraitFactor * 9);
-
-    // Extra pull-back for twin Family Scrolls in Pillar Hall (3.55..4.15) so both scrolls fit inside narrow screens
-    if (clamped >= 3.55 && clamped <= 4.15) {
-      const scrollWeight = Math.min(1, Math.min(clamped - 3.55, 4.15 - clamped) / 0.2);
-      out.position.z += portraitFactor * 3.8 * scrollWeight;
-    }
+    out.fov = Math.min(58, out.fov + portraitFactor * 7);
 
     // Center the miniature Venue diorama horizontally on narrow portrait screens
     if (clamped >= 6.8 && clamped <= 8.2) {

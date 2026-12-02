@@ -17,7 +17,7 @@ export const VenueOverlay = React.memo(function VenueOverlay() {
   return (
     <div className="pointer-events-auto mx-auto flex max-h-[calc(100dvh-5.5rem)] w-full max-w-5xl flex-col items-center justify-between gap-4 overflow-y-auto px-4 py-2 lg:max-h-none lg:flex-row lg:items-center lg:overflow-visible">
       {/* Left Diorama Rotation Controls (sits below/beside 3D miniature temple) */}
-      <div className="mt-24 flex shrink-0 items-center gap-1.5 self-center rounded-full border border-[#e6c37a]/45 bg-[#1b0c0a]/85 px-2.5 py-1 backdrop-blur-md sm:mt-36 lg:ml-14 lg:mt-64">
+      <div className="mt-24 flex shrink-0 items-center gap-1.5 self-center rounded-full border border-[#e6c37a]/45 bg-[#1b0c0a]/92 px-2.5 py-1 sm:mt-36 sm:bg-[#1b0c0a]/85 sm:backdrop-blur-md lg:ml-14 lg:mt-64">
         <button
           type="button"
           onClick={() => rotateBy(-Math.PI / 4)}
@@ -114,7 +114,7 @@ export const FeastOverlay = React.memo(function FeastOverlay() {
 
   return (
     <div className="pointer-events-auto mx-auto flex h-[calc(100dvh-5.5rem)] max-h-[700px] w-full max-w-2xl flex-col items-center justify-between px-4 py-2 text-center">
-      <div className="rounded-full bg-[#120b08]/70 px-4 py-2 backdrop-blur-sm sm:px-5">
+      <div className="rounded-full bg-[#120b08]/84 px-4 py-2 sm:bg-[#120b08]/70 sm:px-5 sm:backdrop-blur-sm">
         <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">VIRUNDHU</p>
         <p className="font-serif-display mt-0.5 text-lg italic text-[#f7eed9] sm:text-2xl">
           {isComplete
@@ -126,7 +126,7 @@ export const FeastOverlay = React.memo(function FeastOverlay() {
       {/* Live Status Panel at bottom of leaf */}
       <div
         aria-live="polite"
-        className="w-full max-w-md rounded-xl border border-[#e6c37a]/45 bg-[#1b0c0a]/90 p-4 shadow-2xl backdrop-blur-md"
+        className="w-full max-w-md rounded-xl border border-[#e6c37a]/45 bg-[#1b0c0a]/94 p-4 shadow-2xl sm:bg-[#1b0c0a]/90 sm:backdrop-blur-md"
       >
         <p className="text-[11px] tracking-[0.2em] text-[#e6c37a]">
           {servedDishesCount} / {total}

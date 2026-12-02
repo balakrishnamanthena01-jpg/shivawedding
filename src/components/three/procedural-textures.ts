@@ -226,16 +226,18 @@ export function getFamilyScrollTexture(side: "groom" | "bride"): THREE.CanvasTex
 
     ctx.font = "600 20px Georgia, serif";
     ctx.fillStyle = "#d4ad64";
-    ctx.fillText(side === "groom" ? "BLESSINGS & CO-INVITED BY" : "WITH BEST REGARDS", 384, 665);
+    ctx.fillText(side === "groom" ? "BLESSINGS & WITH BEST REGARDS" : "NAMPALLI FAMILY", 384, 655);
 
-    ctx.font = "italic 24px Georgia, serif";
+    ctx.font = "italic 23px Georgia, serif";
     ctx.fillStyle = "#f3e3c2";
     if (side === "groom") {
-      ctx.fillText("Late Sri M. Kishayya & Varalaxmi", 384, 720);
-      ctx.fillText("Poloju Varalaxmi-Charana Charyulu", 384, 762);
+      ctx.fillText("Late Sri M. Kishayya & Varalaxmi", 384, 705);
+      ctx.fillText("Poloju Varalaxmi-Charana Charyulu", 384, 745);
+      ctx.fillText("Manthena Mallikharjun Chary", 384, 795);
+      ctx.fillText("With best compliments from Near & Dear", 384, 835);
     } else {
-      ctx.fillText("Manthena Mallikharjun Chary", 384, 720);
-      ctx.fillText("& Near & Dear", 384, 762);
+      ctx.fillText("Warmly welcoming your gracious", 384, 710);
+      ctx.fillText("presence & blessings", 384, 752);
     }
 
     return c;

@@ -30,12 +30,24 @@ export const MuhurthamOverlay = React.memo(function MuhurthamOverlay() {
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
   const [countdown, setCountdown] = useState<CountdownParts>(() => computeCountdown());
 
-  useEffect(() => {
-    const id = setInterval(() => setCountdown(computeCountdown()), 1000);
-    return () => clearInterval(id);
-  }, []);
-
   const allLit = litWicks.length >= 5;
+
+  useEffect(() => {
+    if (!allLit) return;
+    setCountdown(computeCountdown());
+    const id = setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      setCountdown(computeCountdown());
+    }, 1000);
+    const onVisibility = () => {
+      if (!document.hidden) setCountdown(computeCountdown());
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [allLit]);
 
   return (
     <div className="pointer-events-auto mx-auto flex max-h-[calc(100dvh-5.5rem)] w-full max-w-3xl flex-col items-center overflow-y-auto px-4 py-2 text-center">

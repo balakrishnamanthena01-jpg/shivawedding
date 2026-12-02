@@ -12,8 +12,10 @@ import { CourtyardStoryScene } from "./scenes/CourtyardStoryScene";
 import { CourtyardRitualsScene } from "./scenes/CourtyardRitualsScene";
 
 function CameraAndLightingController({
+  initialDpr,
   onDprChange,
 }: {
+  initialDpr: number;
   onDprChange: (dpr: number) => void;
 }) {
   const { camera, size } = useThree();
@@ -54,7 +56,7 @@ function CameraAndLightingController({
   // Sustained frame-time DPR adaptation
   const slowFrames = useRef(0);
   const fastFrames = useRef(0);
-  const currentDpr = useRef(1.5);
+  const currentDpr = useRef(initialDpr);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -73,8 +75,9 @@ function CameraAndLightingController({
     } else if (delta < 0.019) {
       fastFrames.current += 1;
       slowFrames.current = 0;
-      if (fastFrames.current > 90 && currentDpr.current < 1.75) {
-        currentDpr.current = Math.min(1.75, currentDpr.current + 0.25);
+      const maxDpr = size.width < 768 ? 1.5 : 1.75;
+      if (fastFrames.current > 90 && currentDpr.current < maxDpr) {
+        currentDpr.current = Math.min(maxDpr, currentDpr.current + 0.25);
         onDprChange(currentDpr.current);
         fastFrames.current = 0;
       }
@@ -135,7 +138,11 @@ function CameraAndLightingController({
 
 export const TempleWorldCanvas = React.memo(function TempleWorldCanvas() {
   const { pointerRef, unlockFirstGesture } = useJourneyCore();
-  const [dpr, setDpr] = useState(1.5);
+  const [dpr, setDpr] = useState(() => {
+    if (typeof window === "undefined") return 1.25;
+    const nativeDpr = window.devicePixelRatio || 1;
+    return window.innerWidth < 768 ? Math.min(1.25, nativeDpr) : Math.min(1.5, nativeDpr);
+  });
 
   return (
     <div
@@ -159,11 +166,12 @@ export const TempleWorldCanvas = React.memo(function TempleWorldCanvas() {
         camera={{ position: [0, 36, 58], fov: 50, near: 0.1, far: 450 }}
         gl={{
           antialias: true,
+          powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.05,
         }}
       >
-        <CameraAndLightingController onDprChange={setDpr} />
+        <CameraAndLightingController initialDpr={dpr} onDprChange={setDpr} />
         <SkyLanterns />
         <GopuramAndApproach />
         <ThresholdAndHallScene />

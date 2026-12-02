@@ -466,7 +466,7 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
         </group>
 
         {/* Two Maroon Silk Family Scrolls (z = -28.4) */}
-        <group position={[-1.55, 0, -28.4]}>
+        <group position={[-1.95, 0, -28.4]}>
           <mesh position={[0, 4.05, 0]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.09, 0.09, 2.2, 12]} />
             <meshStandardMaterial color="#d8a84e" metalness={0.75} roughness={0.3} />
@@ -490,7 +490,7 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
           </mesh>
         </group>
 
-        <group position={[1.55, 0, -28.4]}>
+        <group position={[1.95, 0, -28.4]}>
           <mesh position={[0, 4.05, 0]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.09, 0.09, 2.2, 12]} />
             <meshStandardMaterial color="#d8a84e" metalness={0.75} roughness={0.3} />

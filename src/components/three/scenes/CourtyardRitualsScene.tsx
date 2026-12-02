@@ -31,10 +31,17 @@ function FallbackShrinePortrait() {
 
 function ShrinePortrait() {
   const portraitTex = useLoader(TextureLoader, "/images/story/story-4.webp");
+  useLayoutEffect(() => {
+    if (portraitTex.colorSpace !== THREE.SRGBColorSpace) {
+      portraitTex.colorSpace = THREE.SRGBColorSpace;
+      portraitTex.needsUpdate = true;
+    }
+  }, [portraitTex]);
+
   return (
     <mesh position={[0, 2.1, 0.1]}>
       <planeGeometry args={[1.45, 1.95]} />
-      <meshStandardMaterial map={portraitTex} roughness={0.45} />
+      <meshBasicMaterial map={portraitTex} toneMapped={false} fog={false} />
     </mesh>
   );
 }

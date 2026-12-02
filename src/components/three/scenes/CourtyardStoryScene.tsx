@@ -20,6 +20,11 @@ function FallbackPhotoSurface() {
 
 function PhotoSurface({ photoUrl }: { photoUrl: string }) {
   const tex = useLoader(TextureLoader, photoUrl);
+  useMemo(() => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+  }, [tex]);
   return (
     <mesh position={[0, 0, 0.046]}>
       <planeGeometry args={[1.82, 1.32]} />

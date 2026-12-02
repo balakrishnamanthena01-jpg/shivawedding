@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ArrowDown, Bell, Sparkles, Images } from "lucide-react";
@@ -17,7 +18,17 @@ import { MuhurthamOverlay } from "./MuhurthamOverlay";
 import { CelebrationsOverlay } from "./CelebrationsOverlay";
 import { VenueOverlay, FeastOverlay } from "./VenueAndFeastOverlays";
 import { RsvpOverlay, BlessingsOverlay, ThousandLampsOverlay } from "./RsvpAndBlessingsOverlays";
-import { StoryGalleryModal } from "./StoryGalleryModal";
+
+const DynamicStoryGalleryModal = dynamic(
+  () => import("./StoryGalleryModal").then((mod) => mod.StoryGalleryModal),
+  { ssr: false }
+);
+
+function LazyStoryGalleryModal() {
+  const { galleryOpen } = useStoryState();
+  if (!galleryOpen) return null;
+  return <DynamicStoryGalleryModal />;
+}
 
 const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
   const { scrollToChapter, unlockFirstGesture } = useJourneyCore();
@@ -31,7 +42,7 @@ const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
         unlockFirstGesture();
         scrollToChapter("gopuram");
       }}
-      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/80 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] backdrop-blur-md transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60"
+      className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/90 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60 sm:bg-[#220f0d]/80 sm:backdrop-blur-md"
     >
       <span>{introPhase === "LOADING" ? "PREPARING TEMPLE…" : "ENTER THE TEMPLE"}</span>
       <ArrowDown className="h-3.5 w-3.5" />
@@ -44,7 +55,7 @@ const ThresholdHud = React.memo(function ThresholdHud() {
   const kolamProgressUi = useKolamProgressUi();
 
   return (
-    <div className="pointer-events-auto w-full max-w-lg rounded-2xl border border-[#e6c37a]/35 bg-[#160b09]/80 px-4 py-3.5 backdrop-blur-md sm:px-6 sm:py-4">
+    <div className="pointer-events-auto w-full max-w-lg rounded-2xl border border-[#e6c37a]/35 bg-[#160b09]/90 px-4 py-3.5 sm:bg-[#160b09]/80 sm:px-6 sm:py-4 sm:backdrop-blur-md">
       <p className="font-inscription text-[11px] tracking-[0.22em] text-[#e6c37a]">
         TRACE THE KOLAM WITH YOUR LIGHT
       </p>
@@ -96,7 +107,7 @@ const StoryHud = React.memo(function StoryHud() {
   const activeStory = STORY_MOMENTS[currentStoryMoment] ?? STORY_MOMENTS[0];
 
   return (
-    <div className="pointer-events-auto w-full max-w-xl rounded-2xl border border-[#e6c37a]/35 bg-[#190d0a]/80 px-4 py-4 backdrop-blur-md sm:px-6 sm:py-5">
+    <div className="pointer-events-auto w-full max-w-xl rounded-2xl border border-[#e6c37a]/35 bg-[#190d0a]/90 px-4 py-4 sm:bg-[#190d0a]/80 sm:px-6 sm:py-5 sm:backdrop-blur-md">
       <p className="font-inscription text-[11px] tracking-[0.24em] text-[#e6c37a]">
         {activeStory.location} · {activeStory.year}
       </p>
@@ -143,7 +154,7 @@ const StoryHud = React.memo(function StoryHud() {
 
 const AscentHud = React.memo(function AscentHud({ ascentBeat }: { ascentBeat: 0 | 1 }) {
   return (
-    <div className="sticky top-1/3 max-w-xl rounded-xl bg-[#140a08]/55 px-6 py-4 backdrop-blur-sm transition-opacity duration-500">
+    <div className="sticky top-1/3 max-w-xl rounded-xl bg-[#140a08]/78 px-6 py-4 transition-opacity duration-500 sm:bg-[#140a08]/55 sm:backdrop-blur-sm">
       {ascentBeat === 0 ? (
         <p className="font-serif-display text-2xl italic text-[#f7eed9] sm:text-4xl">
           Carved in painted tiers reaching toward the Karimnagar morning.
@@ -164,7 +175,7 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
     <div className="sticky top-0 flex h-[100dvh] flex-col items-center justify-between px-4 pb-5 pt-16 text-center sm:py-20">
       <div className="mt-1 shrink-0">
         {hallBeat === 1 && (
-          <div className="rounded-xl bg-[#140a08]/65 px-5 py-3 backdrop-blur-sm">
+          <div className="rounded-xl bg-[#140a08]/82 px-5 py-3 sm:bg-[#140a08]/65 sm:backdrop-blur-sm">
             <h2 className="font-serif-display text-2xl text-[#e6c37a] sm:text-5xl">THE OLAI</h2>
             <p className="font-serif-display mt-1 text-base italic text-[#f7eed9] sm:text-lg">
               An invitation written the old way — on palm leaves.
@@ -191,7 +202,7 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
             {[COUPLE.groomFamily, COUPLE.brideFamily].map((fam) => (
               <div
                 key={fam.heading}
-                className="rounded-xl border border-[#e6c37a]/45 bg-[#46161d]/90 p-3.5 text-[#f7eed9] shadow-xl backdrop-blur-md sm:p-4"
+                className="rounded-xl border border-[#e6c37a]/45 bg-[#46161d]/94 p-3.5 text-[#f7eed9] shadow-xl sm:bg-[#46161d]/90 sm:p-4 sm:backdrop-blur-md"
               >
                 <p className="font-inscription text-[10px] tracking-[0.2em] text-[#e6c37a]">
                   {fam.heading}
@@ -374,7 +385,7 @@ export function WeddingJourneyDocument() {
           </p>
         </div>
 
-        <div className="mb-6 max-w-xl rounded-xl bg-[#180c09]/65 px-5 py-3 backdrop-blur-sm sm:mb-10 sm:px-6">
+        <div className="mb-6 max-w-xl rounded-xl bg-[#180c09]/82 px-5 py-3 sm:mb-10 sm:bg-[#180c09]/65 sm:px-6 sm:backdrop-blur-sm">
           <p className="font-serif-display text-lg italic text-[#f7eed9] sm:text-2xl">
             on the auspicious occasion of their wedding ceremony
           </p>
@@ -527,7 +538,7 @@ export function WeddingJourneyDocument() {
         </div>
       </section>
 
-      <StoryGalleryModal />
+      <LazyStoryGalleryModal />
     </main>
   );
 }

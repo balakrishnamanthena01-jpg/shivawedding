@@ -115,7 +115,7 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
 
   return (
     <div className="pointer-events-auto mx-auto w-full max-w-lg px-4">
-      <div className="max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#e6c37a]/55 bg-[#1c0e0c]/92 p-4 text-center shadow-2xl backdrop-blur-md sm:p-7">
+      <div className="max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl border border-[#e6c37a]/55 bg-[#1c0e0c]/95 p-4 text-center shadow-2xl sm:bg-[#1c0e0c]/92 sm:p-7 sm:backdrop-blur-md">
         <h2 className="font-serif-display text-3xl text-[#f7eed9] sm:text-4xl">Your Reply</h2>
 
         {status === "CONFIRMED" ? (
@@ -319,7 +319,7 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
 
   return (
     <div className="pointer-events-none mx-auto flex h-[calc(100dvh-5.5rem)] max-h-[760px] w-full max-w-3xl flex-col items-center justify-between gap-2 px-4 text-center">
-      <div className="pointer-events-auto rounded-xl bg-[#120b08]/65 px-4 py-2 backdrop-blur-sm sm:px-5 sm:py-2.5">
+      <div className="pointer-events-auto rounded-xl bg-[#120b08]/82 px-4 py-2 sm:bg-[#120b08]/65 sm:px-5 sm:py-2.5 sm:backdrop-blur-sm">
         <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">AKSHATHAI</p>
         <h2 className="font-serif-display mt-0.5 text-2xl text-[#f7eed9] sm:text-4xl">
           {blessingsCount.toLocaleString("en-IN")} <span className="italic">blessings showered</span>
@@ -356,7 +356,7 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
             {blessingLamps.slice(-6).reverse().map((lamp) => (
               <div
                 key={lamp.id}
-                className="shrink-0 rounded-full border border-[#e6c37a]/30 bg-[#1a0d0b]/85 px-3 py-1 text-[11px] italic text-[#f7eed9]/85 backdrop-blur-sm"
+                className="shrink-0 rounded-full border border-[#e6c37a]/30 bg-[#1a0d0b]/92 px-3 py-1 text-[11px] italic text-[#f7eed9]/85 sm:bg-[#1a0d0b]/85 sm:backdrop-blur-sm"
               >
                 <Sparkles className="mr-1 inline h-3 w-3 text-[#ffbe55]" />
                 &ldquo;{lamp.text}&rdquo;
@@ -367,7 +367,7 @@ export const BlessingsOverlay = React.memo(function BlessingsOverlay() {
 
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-2 rounded-xl border border-[#e6c37a]/45 bg-[#1b0c0a]/90 p-2 backdrop-blur-md sm:flex-row"
+          className="flex flex-col gap-2 rounded-xl border border-[#e6c37a]/45 bg-[#1b0c0a]/94 p-2 sm:flex-row sm:bg-[#1b0c0a]/90 sm:backdrop-blur-md"
         >
           <input
             type="text"
@@ -429,7 +429,7 @@ export const ThousandLampsOverlay = React.memo(function ThousandLampsOverlay() {
 
       {/* Finale Sign-off, Credits & Return to Gopuram */}
       <div
-        className={`w-full rounded-2xl border border-[#e6c37a]/40 bg-[#160a08]/88 p-4 backdrop-blur-md transition-opacity duration-700 sm:p-6 ${
+        className={`w-full rounded-2xl border border-[#e6c37a]/40 bg-[#160a08]/93 p-4 transition-opacity duration-700 sm:bg-[#160a08]/88 sm:p-6 sm:backdrop-blur-md ${
           lampsWaveFinished || lampsWaveStartedAt !== null ? "opacity-100" : "opacity-90"
         }`}
       >

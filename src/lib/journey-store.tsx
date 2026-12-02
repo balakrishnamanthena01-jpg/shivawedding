@@ -155,8 +155,8 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
   const returnFocusElRef = useRef<HTMLElement | null>(null);
 
   const [activeChapterIndex, setActiveChapterIndex] = useState<number>(-1);
-  const [introPhase, setIntroPhase] = useState<IntroPhase>("LOADING");
-  const [templeReady, setTempleReady] = useState<boolean>(false);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("EXPLORING");
+  const [templeReady, setTempleReady] = useState<boolean>(true);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(true);
   const [kolamProgressUi, setKolamProgressUi] = useState<number>(0);
@@ -181,34 +181,11 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // Readiness lifecycle (Lantern opening -> Gopuram reveal)
+  // Mark temple interactive immediately without blocking initial entry
   useEffect(() => {
-    const start = performance.now();
-    const minDuration = reducedMotion ? 350 : 950;
-    const readinessTimeout = setTimeout(() => {
-      setTempleReady(true);
-      setIntroPhase((prev) => (prev === "LOADING" ? "REVEALING" : prev));
-    }, 1450);
-
-    const revealTimer = setTimeout(() => {
-      if (performance.now() - start >= minDuration) {
-        setTempleReady(true);
-        setIntroPhase((prev) => (prev === "LOADING" ? "REVEALING" : prev));
-      }
-    }, minDuration + 150);
-
-    return () => {
-      clearTimeout(readinessTimeout);
-      clearTimeout(revealTimer);
-    };
-  }, [reducedMotion]);
-
-  useEffect(() => {
-    if (introPhase === "REVEALING") {
-      const t = setTimeout(() => setIntroPhase("EXPLORING"), reducedMotion ? 200 : 750);
-      return () => clearTimeout(t);
-    }
-  }, [introPhase, reducedMotion]);
+    setTempleReady(true);
+    setIntroPhase("EXPLORING");
+  }, []);
 
   // Load initial public blessings
   useEffect(() => {

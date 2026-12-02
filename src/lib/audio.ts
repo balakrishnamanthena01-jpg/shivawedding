@@ -1,12 +1,13 @@
 "use client";
 
+const WEDDING_SONG_URL = encodeURI("/01 - Kalyanam Vybhogam - SenSongsMp3.Co.mp3");
+
 class TempleAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private droneGain: GainNode | null = null;
+  private bgmAudio: HTMLAudioElement | null = null;
   private unlocked = false;
   private muted = true;
-  private droneStarted = false;
 
   public isMuted(): boolean {
     return this.muted;
@@ -14,6 +15,19 @@ class TempleAudioEngine {
 
   public isUnlocked(): boolean {
     return this.unlocked;
+  }
+
+  private ensureBgm(): HTMLAudioElement | null {
+    if (typeof window === "undefined") return null;
+    if (!this.bgmAudio) {
+      const audio = new Audio(WEDDING_SONG_URL);
+      audio.loop = true;
+      audio.preload = "none";
+      audio.volume = 0.55;
+      audio.muted = this.muted;
+      this.bgmAudio = audio;
+    }
+    return this.bgmAudio;
   }
 
   private ensureContext(): AudioContext | null {
@@ -31,18 +45,41 @@ class TempleAudioEngine {
 
   public unlock(): void {
     const ctx = this.ensureContext();
-    if (!ctx) return;
-    if (ctx.state === "suspended") {
+    if (ctx && ctx.state === "suspended") {
       ctx.resume().catch(() => {});
     }
     this.unlocked = true;
-    if (!this.droneStarted && !this.muted) {
-      this.startAmbience();
+    if (!this.muted) {
+      this.playMusic();
+    }
+  }
+
+  private playMusic(): void {
+    const audio = this.ensureBgm();
+    if (!audio) return;
+    audio.muted = false;
+    audio.volume = 0.55;
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    }
+  }
+
+  private pauseMusic(): void {
+    if (!this.bgmAudio) return;
+    this.bgmAudio.muted = true;
+    if (!this.bgmAudio.paused) {
+      this.bgmAudio.pause();
     }
   }
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
+    if (muted) {
+      this.pauseMusic();
+    } else {
+      this.playMusic();
+    }
+
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     if (!muted && ctx.state === "suspended") {
@@ -51,42 +88,12 @@ class TempleAudioEngine {
     const now = ctx.currentTime;
     this.masterGain.gain.cancelScheduledValues(now);
     this.masterGain.gain.setTargetAtTime(muted ? 0 : 0.45, now, 0.15);
-    if (!muted && !this.droneStarted) {
-      this.startAmbience();
-    }
   }
 
   public toggleMute(): boolean {
     this.unlock();
     this.setMuted(!this.muted);
     return this.muted;
-  }
-
-  private startAmbience(): void {
-    if (this.droneStarted || !this.ctx || !this.masterGain) return;
-    this.droneStarted = true;
-    const ctx = this.ctx;
-    this.droneGain = ctx.createGain();
-    this.droneGain.gain.value = 0.055;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 420;
-    this.droneGain.connect(filter);
-    filter.connect(this.masterGain);
-
-    // Subtle Sa-Pa-Sa tanpura-inspired temple drone (D3, A3, D4)
-    const freqs = [146.83, 220.0, 293.66];
-    freqs.forEach((f, idx) => {
-      const osc = ctx.createOscillator();
-      osc.type = idx === 1 ? "triangle" : "sine";
-      osc.frequency.value = f;
-      const g = ctx.createGain();
-      g.gain.value = idx === 0 ? 0.5 : 0.25;
-      osc.connect(g);
-      g.connect(this.droneGain!);
-      osc.start();
-    });
   }
 
   public playBellChime(baseFreq = 587.33): void {

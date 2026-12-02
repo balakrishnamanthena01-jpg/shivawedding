@@ -48,8 +48,8 @@
 
 ## 5. Celebrations Changes
 
-- Updated `CELEBRATIONS` in [src/lib/wedding-data.ts](file:///Users/balakrishna/wedding%20template/src/lib/wedding-data.ts) to retain only **Haldi & Pelli Koothuru** (`haldi`, `/images/celebrations/nalangu.webp`, `Friday, 11 December · 10:00 AM`, `Courtyard Pavilion, Karimnagar`, silk swatches preserved). Original image assets in `public/images/celebrations/` were preserved on disk.
-- Updated [src/components/sections/CelebrationsOverlay.tsx](file:///Users/balakrishna/wedding%20template/src/components/sections/CelebrationsOverlay.tsx) to remove the 5-card grid/strip and center the single **Haldi & Pelli Koothuru** flip card (`max-w-[330px] sm:max-w-[360px]`) cleanly on both mobile and desktop with zero empty grid columns.
+- Updated `CELEBRATIONS` in [src/lib/wedding-data.ts](file:///Users/balakrishna/wedding%20template/src/lib/wedding-data.ts) to retain only **Haldi & Pelli koduku** (`haldi`, `/images/celebrations/nalangu.webp`, `Friday, 11 December · 10:00 AM`, `Courtyard Pavilion, Karimnagar`, silk swatches preserved). Original image assets in `public/images/celebrations/` were preserved on disk.
+- Updated [src/components/sections/CelebrationsOverlay.tsx](file:///Users/balakrishna/wedding%20template/src/components/sections/CelebrationsOverlay.tsx) to remove the 5-card grid/strip and center the single **Haldi & Pelli koduku** flip card (`max-w-[330px] sm:max-w-[360px]`) cleanly on both mobile and desktop with zero empty grid columns.
 
 ---
 
@@ -90,7 +90,7 @@ Automated headless browser visual testing was **unavailable in this environment*
 ## 9. Functional Verification Results
 
 Tested against live production server (`next start -p 3001`):
-- `GET http://localhost:3001/` → `HTTP 200`; rendered SSR HTML contains `Haldi &amp; Pelli Koothuru` and `HTML_CLEAN` confirms removed RSVP headings and removed celebrations are absent.
+- `GET http://localhost:3001/` → `HTTP 200`; rendered SSR HTML contains `Haldi &amp; Pelli koduku` and `HTML_CLEAN` confirms removed RSVP headings and removed celebrations are absent.
 - `POST http://localhost:3001/api/rsvp` (attending payload: `{"name":"Responsive Check","attending":true,"guestCount":3,"events":[],"mealPreference":"Vegetarian"}`) → `HTTP 200` (`{"accepted":true,"attending":true,"guestCount":3,"events":[]}`).
 - `POST http://localhost:3001/api/rsvp` (decline payload: `{"name":"Decline Check","attending":false,"guestCount":0,"events":[]}`) → `HTTP 200` (`{"accepted":true,"attending":false,"guestCount":0,"events":[]}`).
 - Temporary `data/rsvps.json` test data cleaned afterward.
