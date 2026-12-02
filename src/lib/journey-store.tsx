@@ -56,6 +56,7 @@ export interface JourneyCoreValue {
   closeGallery: () => void;
   setGalleryPhotoIndex: React.Dispatch<React.SetStateAction<number>>;
   toggleMute: () => void;
+  enableSound: () => void;
   unlockFirstGesture: () => void;
   lightWick: (wickIndex: number) => void;
   lightNextWick: () => void;
@@ -269,6 +270,12 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
     setMuted(nextMuted);
   }, []);
 
+  const enableSound = useCallback(() => {
+    templeAudio.unlock();
+    templeAudio.setMuted(false);
+    setMuted(false);
+  }, []);
+
   const openGallery = useCallback((index: number) => {
     if (typeof document !== "undefined") {
       returnFocusElRef.current = document.activeElement as HTMLElement | null;
@@ -417,6 +424,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       closeGallery,
       setGalleryPhotoIndex,
       toggleMute,
+      enableSound,
       unlockFirstGesture,
       lightWick,
       lightNextWick,
@@ -437,6 +445,7 @@ export function JourneyProvider({ children }: { children: React.ReactNode }) {
       openGallery,
       closeGallery,
       toggleMute,
+      enableSound,
       unlockFirstGesture,
       lightWick,
       lightNextWick,

@@ -31,7 +31,7 @@ function LazyStoryGalleryModal() {
 }
 
 const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
-  const { scrollToChapter, unlockFirstGesture } = useJourneyCore();
+  const { scrollToChapter, enableSound } = useJourneyCore();
   const { introPhase } = useNavState();
 
   return (
@@ -39,7 +39,7 @@ const OpeningEntranceButton = React.memo(function OpeningEntranceButton() {
       type="button"
       disabled={introPhase === "LOADING"}
       onClick={() => {
-        unlockFirstGesture();
+        enableSound();
         scrollToChapter("gopuram");
       }}
       className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e6c37a]/60 bg-[#220f0d]/90 px-6 py-2.5 text-xs font-medium tracking-[0.22em] text-[#e6c37a] transition hover:border-[#e6c37a] hover:bg-[#351714] disabled:opacity-60 sm:bg-[#220f0d]/80 sm:backdrop-blur-md"
