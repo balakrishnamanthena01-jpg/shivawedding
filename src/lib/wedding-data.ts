@@ -57,7 +57,7 @@ export const COUPLE = {
   groomFirst: "SHIVASHANKAR",
   brideFirst: "TEJASHWINI",
   monogram: "S & T",
-  blessingsLine: "Sreerasthu ! · Shubhamasthu !! · Kalyamasthu !!!",
+  blessingsLine: "Sreerasthu ! · Shubhamasthu !! · Kalyanamastu !!!",
   tagline: "We solicit your gracious presence",
   dateShort: "12 DECEMBER 2026 · 08:47 AM · KARIMNAGAR",
   dateLong: "SATURDAY · 12 DECEMBER, 2026 · 08:47 AM · KARIMNAGAR",
@@ -72,7 +72,7 @@ export const COUPLE = {
     parents: "Smt. & Sri Manthena Vijaya,\nBhoolaxmi - Ravinder Chary (Rajayogi)",
     grandRelation: "BLESSINGS & WITH BEST REGARDS",
     grandparents:
-      "Late Sri Manthena Kishayya & Late Smt. Varalaxmi\nCo-Invited: Smt. & Sri Poloju Varalaxmi - Charana Charyulu\nWith best Regards: Manthena Mallikharjun Chary\nWith best compliments from Near & Dear",
+      "Late Sri Manthena Krishtayya & Late Smt. Varalaxmi\nCo-Invited: Smt. & Sri Poloju Varalaxmi - Charana Charyulu\nWith best Regards: Manthena Mallikharjun Chary\nWith best compliments from Near & Dear",
   },
   brideFamily: {
     heading: "THE BRIDE'S FAMILY",
@@ -138,7 +138,7 @@ export const CHAPTERS: ChapterDef[] = [
   { id: "gopuram", index: 0, title: "The Gopuram", tamilSubtitle: "Arrival", heightVh: 140 },
   { id: "ascent", index: 1, title: "Gopuram Ascent", tamilSubtitle: "Tower", heightVh: 150 },
   { id: "threshold", index: 2, title: "The Threshold", tamilSubtitle: "Kolam & Bells", heightVh: 170, hasStickySpan: true },
-  { id: "hall", index: 3, title: "The Pillar Hall", tamilSubtitle: "Mandapam", heightVh: 220, hasStickySpan: true },
+  { id: "hall", index: 3, title: "The Pillar Hall", tamilSubtitle: "Mandapam", heightVh: 190, hasStickySpan: true },
   { id: "story", index: 4, title: "Our Story", tamilSubtitle: "Courtyard", heightVh: 230, hasStickySpan: true },
   { id: "muhurtham", index: 5, title: "Sumuhurtham", tamilSubtitle: "Kuthuvilakku", heightVh: 165, hasStickySpan: true },
   { id: "celebrations", index: 6, title: "The Celebrations", tamilSubtitle: "Events", heightVh: 160, hasStickySpan: true },
@@ -223,9 +223,9 @@ export const VENUE_DETAILS = {
   address: "Choppadandi Road, Theegalaguttapalli, Karimnagar, Telangana",
   mapsUrl:
     "https://maps.google.com/?q=Mahalaxmi+Convention+Hall+Choppadandi+Road+Theegalaguttapalli+Karimnagar",
-  phoneHref: "tel:+919848012345",
+  phoneHref: "tel:+919542738765",
   whatsappHref:
-    "https://wa.me/919848012345?text=Hello%2C%20I%20have%20a%20question%20about%20Shivashankar%20and%20Tejashwini%27s%20wedding%20at%20Mahalaxmi%20Convention%20Hall%2C%20Karimnagar.",
+    "https://wa.me/919542738765?text=Hello%2C%20I%20have%20a%20question%20about%20Shivashankar%20and%20Tejashwini%27s%20wedding%20at%20Mahalaxmi%20Function%20Hall%2C%20Karimnagar.",
   contactLine:
     "Invited by Smt. & Sri Manthena Vijaya, Bhoolaxmi-Ravinder Chary · Regards: Manthena Mallikharjun Chary.",
   travelNotes: [

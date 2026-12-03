@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Check, Flame, Sparkles, Send } from "lucide-react";
+import { Check, Flame, Loader2, Sparkles, Send } from "lucide-react";
 import { COUPLE } from "@/lib/wedding-data";
+import { normalizeIndianMobile, validateRsvpInput } from "@/lib/rsvp-validation";
 import {
   useBlessingsState,
   useJourneyCore,
@@ -15,15 +16,24 @@ type RsvpStatus = "IDLE" | "SENDING" | "CONFIRMED" | "RETRY";
 export const RsvpOverlay = React.memo(function RsvpOverlay() {
   const { unlockFirstGesture } = useJourneyCore();
   const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
   const [attending, setAttending] = useState(true);
   const [guestCount, setGuestCount] = useState(2);
+  const [wishes, setWishes] = useState("");
   const [status, setStatus] = useState<RsvpStatus>("IDLE");
   const [errorMsg, setErrorMsg] = useState("");
+  const [confirmedMeta, setConfirmedMeta] = useState<{
+    id: string;
+    updated: boolean;
+    mobileFormatted: string;
+  } | null>(null);
   const [holdProgress, setHoldProgress] = useState(0);
 
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const holdTimerRef = useRef<number | null>(null);
   const holdStartRef = useRef<number>(0);
+  const submittingRef = useRef<boolean>(false);
 
   // Prefill from ?invite= or ?guest= only while empty
   useEffect(() => {
@@ -35,44 +45,65 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
     }
   }, []);
 
-  const submitReply = async () => {
-    if (status === "SENDING") return;
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setErrorMsg("Please enter your name before sealing your reply.");
-      nameInputRef.current?.focus();
-      return;
-    }
-
-    setErrorMsg("");
-    setStatus("SENDING");
-
-    const payload = {
-      name: trimmed,
+  const validateCurrentFields = () => {
+    const check = validateRsvpInput({
+      name,
+      mobile,
       attending,
       guestCount: attending ? guestCount : 0,
-      events: [],
-      mealPreference: "Vegetarian",
-    };
+      wishes,
+    });
+    if (!check.ok) {
+      setErrorMsg(check.error);
+      if (check.field === "name") nameInputRef.current?.focus();
+      if (check.field === "mobile") mobileInputRef.current?.focus();
+      return null;
+    }
+    return check.data;
+  };
+
+  const submitReply = async () => {
+    if (submittingRef.current || status === "SENDING") return;
+    const validated = validateCurrentFields();
+    if (!validated) return;
+
+    submittingRef.current = true;
+    setErrorMsg("");
+    setStatus("SENDING");
 
     try {
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          name: validated.name,
+          mobile: validated.mobileE164,
+          attending: validated.attending,
+          guestCount: validated.guestCount,
+          wishes: validated.wishes,
+        }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok || !data?.accepted) {
         setStatus("RETRY");
         setErrorMsg(data?.error || "Could not seal your reply. Please try again.");
         return;
       }
+
+      const normMobile = normalizeIndianMobile(mobile);
+      setConfirmedMeta({
+        id: typeof data.id === "string" ? data.id : "",
+        updated: Boolean(data.updated),
+        mobileFormatted: normMobile.valid ? normMobile.formatted : validated.mobileFormatted,
+      });
       setStatus("CONFIRMED");
       templeAudio.unlock();
       templeAudio.playSealEffect();
     } catch {
       setStatus("RETRY");
       setErrorMsg("Network error while sending your reply. Your entries are saved — please retry.");
+    } finally {
+      submittingRef.current = false;
     }
   };
 
@@ -86,12 +117,8 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
 
   const startHold = () => {
     unlockFirstGesture();
-    if (status === "SENDING" || status === "CONFIRMED") return;
-    if (!name.trim()) {
-      setErrorMsg("Please enter your name before sealing your reply.");
-      nameInputRef.current?.focus();
-      return;
-    }
+    if (submittingRef.current || status === "SENDING" || status === "CONFIRMED") return;
+    if (!validateCurrentFields()) return;
     setErrorMsg("");
     holdStartRef.current = performance.now();
     const duration = 700;
@@ -119,20 +146,30 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
         <h2 className="font-serif-display text-3xl text-[#f7eed9] sm:text-4xl">Your Reply</h2>
 
         {status === "CONFIRMED" ? (
-          <div className="mt-5 space-y-3 py-5">
+          <div className="mt-5 space-y-3 py-4">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#e6c37a] bg-[#8b1e24] text-[#f7eed9] shadow-lg">
               <Check className="h-7 w-7" />
             </div>
             <h3 className="font-serif-display text-2xl text-[#e6c37a]">
-              {attending ? "Your seat is sealed with warmth" : "Thank you for letting us know"}
+              {confirmedMeta?.updated
+                ? "Your reply has been updated"
+                : attending
+                ? "Your seat is sealed with warmth"
+                : "Thank you for letting us know"}
             </h3>
-            <p className="text-sm text-[#f7eed9]/80">
+            <p className="text-sm text-[#f7eed9]/85">
               {attending
                 ? `We look forward to welcoming ${name.trim()} (${guestCount} ${
                     guestCount === 1 ? "guest" : "guests"
                   }) in Karimnagar.`
                 : `We will carry your warm wishes with us, ${name.trim()}.`}
             </p>
+            {confirmedMeta && (
+              <p className="text-[11px] tracking-[0.12em] text-[#e6c37a]/85">
+                {confirmedMeta.mobileFormatted}
+                {confirmedMeta.id ? ` · Ref: ${confirmedMeta.id}` : ""}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setStatus("IDLE")}
@@ -143,27 +180,58 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
           </div>
         ) : (
           <form
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               submitReply();
             }}
-            className="mt-4 space-y-5"
+            className="mt-4 space-y-4"
           >
-            {/* Palm-leaf style Name Input */}
-            <div>
-              <label htmlFor="rsvp-name" className="sr-only">
-                Your name
-              </label>
-              <input
-                ref={nameInputRef}
-                id="rsvp-name"
-                type="text"
-                disabled={busy}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your name"
-                className="font-serif-display min-h-[44px] w-full max-w-xs rounded-full border border-[#e6c37a]/60 bg-gradient-to-b from-[#d8b47c] to-[#be9356] px-5 py-2 text-center text-lg font-medium text-[#2b1512] placeholder-[#4a2b17]/70 shadow-inner focus:outline-2 focus:outline-[#f7eed9]"
-              />
+            {/* Palm-leaf style Guest Name & Mobile Number */}
+            <div className="mx-auto w-full max-w-xs space-y-2.5">
+              <div>
+                <label htmlFor="rsvp-name" className="sr-only">
+                  Guest Name
+                </label>
+                <input
+                  ref={nameInputRef}
+                  id="rsvp-name"
+                  type="text"
+                  required
+                  maxLength={100}
+                  disabled={busy}
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (errorMsg) setErrorMsg("");
+                  }}
+                  placeholder="Guest name *"
+                  className="font-serif-display min-h-[44px] w-full rounded-full border border-[#e6c37a]/60 bg-gradient-to-b from-[#d8b47c] to-[#be9356] px-5 py-2 text-center text-lg font-medium text-[#2b1512] placeholder-[#4a2b17]/75 shadow-inner focus:outline-2 focus:outline-[#f7eed9]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="rsvp-mobile" className="sr-only">
+                  Mobile Number
+                </label>
+                <input
+                  ref={mobileInputRef}
+                  id="rsvp-mobile"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  maxLength={18}
+                  disabled={busy}
+                  value={mobile}
+                  onChange={(e) => {
+                    setMobile(e.target.value);
+                    if (errorMsg) setErrorMsg("");
+                  }}
+                  placeholder="Mobile number (+91 / 10 digits) *"
+                  className="min-h-[44px] w-full rounded-full border border-[#e6c37a]/55 bg-[#2a1512] px-5 py-2 text-center text-sm tracking-wide text-[#f7eed9] placeholder-[#e6c37a]/60 shadow-inner focus:outline-2 focus:outline-[#e6c37a]"
+                />
+              </div>
             </div>
 
             {/* Attendance Toggle */}
@@ -171,7 +239,10 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setAttending(true)}
+                onClick={() => {
+                  setAttending(true);
+                  if (guestCount < 1) setGuestCount(1);
+                }}
                 className={`min-h-[44px] rounded-md border px-3 py-2 text-xs font-semibold transition ${
                   attending
                     ? "border-[#e6c37a] bg-[#d6b376] text-[#24110e]"
@@ -197,7 +268,7 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
             {attending && (
               <div>
                 <p className="font-inscription text-[10px] tracking-[0.22em] text-[#e6c37a]">
-                  A LAMP FOR EACH GUEST
+                  A LAMP FOR EACH GUEST (1–8 · INCLUDING YOU)
                 </p>
                 <div className="mt-2.5 grid grid-cols-4 gap-2 sm:grid-cols-8 sm:gap-1.5">
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
@@ -233,8 +304,25 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
               </div>
             )}
 
+            {/* Optional Wishes / Message */}
+            <div>
+              <label htmlFor="rsvp-wishes" className="sr-only">
+                Wishes or message (optional)
+              </label>
+              <textarea
+                id="rsvp-wishes"
+                rows={2}
+                maxLength={400}
+                disabled={busy}
+                value={wishes}
+                onChange={(e) => setWishes(e.target.value)}
+                placeholder="Wishes or message for the couple (optional)"
+                className="w-full resize-none rounded-xl border border-[#e6c37a]/35 bg-[#22110e] px-3.5 py-2.5 text-xs text-[#f7eed9] placeholder-[#f7eed9]/50 focus:outline-2 focus:outline-[#e6c37a]"
+              />
+            </div>
+
             {errorMsg && (
-              <p role="alert" className="text-xs font-medium text-[#ff9f96]">
+              <p role="alert" className="rounded-lg border border-[#ff9f96]/35 bg-[#3a1210]/70 px-3 py-2 text-xs font-medium text-[#ff9f96]">
                 {errorMsg}
               </p>
             )}
@@ -269,7 +357,11 @@ export const RsvpOverlay = React.memo(function RsvpOverlay() {
                     strokeDashoffset={176 * (1 - holdProgress)}
                   />
                 </svg>
-                <span className="font-serif-display text-sm">{COUPLE.monogram}</span>
+                {busy ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-[#f8efda]" />
+                ) : (
+                  <span className="font-serif-display text-sm">{COUPLE.monogram}</span>
+                )}
               </button>
               <span className="text-xs text-[#f7eed9]/85">
                 {busy

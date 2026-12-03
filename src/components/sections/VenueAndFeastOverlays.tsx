@@ -115,7 +115,7 @@ export const FeastOverlay = React.memo(function FeastOverlay() {
   return (
     <div className="pointer-events-auto mx-auto flex h-[calc(100dvh-5.5rem)] max-h-[700px] w-full max-w-2xl flex-col items-center justify-between px-4 py-2 text-center">
       <div className="rounded-full bg-[#120b08]/84 px-4 py-2 sm:bg-[#120b08]/70 sm:px-5 sm:backdrop-blur-sm">
-        <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">VIRUNDHU</p>
+        <p className="font-inscription text-[11px] tracking-[0.26em] text-[#e6c37a]">VINDHU</p>
         <p className="font-serif-display mt-0.5 text-lg italic text-[#f7eed9] sm:text-2xl">
           {isComplete
             ? "The leaf is full. Please, eat well."

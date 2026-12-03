@@ -168,21 +168,13 @@ const AscentHud = React.memo(function AscentHud({ ascentBeat }: { ascentBeat: 0 
   );
 });
 
-const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 }) {
+const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 }) {
   const { scrollUnfurlRef, unlockFirstGesture } = useJourneyCore();
 
   return (
     <div className="sticky top-0 flex h-[100dvh] flex-col items-center justify-between px-4 pb-5 pt-16 text-center sm:py-20">
       <div className="mt-1 shrink-0">
         {hallBeat === 1 && (
-          <div className="rounded-xl bg-[#140a08]/82 px-5 py-3 sm:bg-[#140a08]/65 sm:backdrop-blur-sm">
-            <h2 className="font-serif-display text-2xl text-[#e6c37a] sm:text-5xl">THE OLAI</h2>
-            <p className="font-serif-display mt-1 text-base italic text-[#f7eed9] sm:text-lg">
-              An invitation written the old way — on palm leaves.
-            </p>
-          </div>
-        )}
-        {hallBeat === 2 && (
           <h2 className="font-serif-display text-2xl text-[#e6c37a] drop-shadow sm:text-5xl">
             THE TWO FAMILIES
           </h2>
@@ -195,8 +187,8 @@ const HallHud = React.memo(function HallHud({ hallBeat }: { hallBeat: 0 | 1 | 2 
         </p>
       )}
 
-      {/* Accessible & Mobile-friendly Family Lineage Summary at Beat 2 */}
-      {hallBeat === 2 ? (
+      {/* Accessible & Mobile-friendly Family Lineage Summary */}
+      {hallBeat === 1 ? (
         <div className="pointer-events-auto max-h-[calc(100dvh-10rem)] w-full max-w-3xl space-y-3 overflow-y-auto py-1">
           <div className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
             {[COUPLE.groomFamily, COUPLE.brideFamily].map((fam) => (
@@ -252,7 +244,7 @@ export function WeddingJourneyDocument() {
     reducedMotion,
   } = useJourneyCore();
 
-  const [hallBeat, setHallBeat] = useState<0 | 1 | 2>(0);
+  const [hallBeat, setHallBeat] = useState<0 | 1>(0);
   const [ascentBeat, setAscentBeat] = useState<0 | 1>(0);
 
   useEffect(() => {
@@ -261,7 +253,7 @@ export function WeddingJourneyDocument() {
     let lastScrollY = -1;
     let lastChapterIdx = -2;
     let lastAscentBeat: 0 | 1 = 0;
-    let lastHallBeat: 0 | 1 | 2 = 0;
+    let lastHallBeat: 0 | 1 = 0;
 
     const updateProgress = () => {
       const y = window.scrollY;
@@ -286,7 +278,7 @@ export function WeddingJourneyDocument() {
       }
       if (idx === 3) {
         const local = p - 3;
-        const nextHall: 0 | 1 | 2 = local < 0.42 ? 0 : local < 0.7 ? 1 : 2;
+        const nextHall: 0 | 1 = local < 0.52 ? 0 : 1;
         if (nextHall !== lastHallBeat) {
           lastHallBeat = nextHall;
           setHallBeat(nextHall);
@@ -441,7 +433,7 @@ export function WeddingJourneyDocument() {
         </div>
       </section>
 
-      {/* ==================== CHAPTER 3: THE PILLAR HALL, OLAI & FAMILY SCROLLS ==================== */}
+      {/* ==================== CHAPTER 3: THE PILLAR HALL & FAMILY SCROLLS ==================== */}
       <section
         id="hall"
         ref={(el) => registerSectionEl("hall", el)}

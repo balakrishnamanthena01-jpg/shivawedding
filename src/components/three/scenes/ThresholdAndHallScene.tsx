@@ -5,7 +5,6 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import {
   getFamilyScrollTexture,
-  getOlaiTexture,
   getStoneFloorTexture,
 } from "../procedural-textures";
 import { useJourneyCore } from "@/lib/journey-store";
@@ -40,10 +39,6 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
 
   const stoneTex = useMemo(
     () => (hallTexturesArmed ? getStoneFloorTexture(6, 18) : undefined),
-    [hallTexturesArmed]
-  );
-  const olaiTex = useMemo(
-    () => (hallTexturesArmed ? getOlaiTexture() : undefined),
     [hallTexturesArmed]
   );
   const groomScrollTex = useMemo(
@@ -198,8 +193,8 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
       }
     }
 
-    // 5. Family scrolls unfurl (hallP 0.65 -> 0.95 or user gesture)
-    const baseUnfurl = Math.max(0.18, Math.min(1, (hallP - 0.62) / 0.28));
+    // 5. Family scrolls unfurl (hallP 0.50 -> 0.85 or user gesture)
+    const baseUnfurl = Math.max(0.18, Math.min(1, (hallP - 0.5) / 0.35));
     const groomUnfurl = Math.max(baseUnfurl, scrollUnfurlRef.current[0]);
     const brideUnfurl = Math.max(baseUnfurl, scrollUnfurlRef.current[1]);
     if (groomScrollMeshRef.current) {
@@ -442,28 +437,6 @@ export const ThresholdAndHallScene = React.memo(function ThresholdAndHallScene()
 
         {/* Pointer-grazing Warm Lamp */}
         <pointLight ref={pointerLightRef} color="#ffbe6b" intensity={12} distance={14} decay={1.6} />
-
-        {/* Olai Chuvadi Palm-Leaf Invitation Stand (z = -25.4) */}
-        <group position={[0, 0, -25.4]}>
-          <mesh position={[0, 0.6, 0]}>
-            <cylinderGeometry args={[0.08, 0.22, 1.2, 12]} />
-            <meshStandardMaterial color="#2a160c" roughness={0.75} />
-          </mesh>
-          <mesh position={[0, 1.25, 0]} rotation={[-0.45, 0, 0]}>
-            <boxGeometry args={[2.1, 0.58, 0.12]} />
-            <meshStandardMaterial color="#2b170d" roughness={0.7} />
-          </mesh>
-          <mesh position={[0, 1.28, 0.08]} rotation={[-0.45, 0, 0]}>
-            <planeGeometry args={[1.9, 0.46]} />
-            <meshStandardMaterial
-              key={hallTexturesArmed ? "olai-armed" : "olai-base"}
-              map={olaiTex}
-              color={olaiTex ? "#ffffff" : "#c79e63"}
-              roughness={0.65}
-            />
-          </mesh>
-          <pointLight position={[0, 2.2, 0.8]} color="#ffd494" intensity={6} distance={6} />
-        </group>
 
         {/* Two Maroon Silk Family Scrolls (z = -28.4) */}
         <group position={[-1.95, 0, -28.4]}>

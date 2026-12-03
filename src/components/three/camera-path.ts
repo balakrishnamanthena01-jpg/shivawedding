@@ -27,10 +27,9 @@ const KEYFRAMES: KeyframePose[] = [
   { progress: 2.0, pos: [0, 3.7, 9.8], target: [0, 0.35, 3.4], fov: 46 },
   { progress: 2.75, pos: [0, 3.2, 7.2], target: [0, 1.4, 1.2], fov: 46 },
   { progress: 2.98, pos: [0, 3.0, 2.2], target: [0, 2.4, -12], fov: 48 },
-  // 3: Pillar Hall -> Olai -> Family Scrolls
+  // 3: Pillar Hall -> Family Scrolls
   { progress: 3.05, pos: [0, 3.1, -2.5], target: [0, 2.6, -24], fov: 48 },
-  { progress: 3.45, pos: [0, 2.8, -15.5], target: [0, 2.3, -25.5], fov: 46 },
-  { progress: 3.72, pos: [0, 2.35, -21.5], target: [0, 1.45, -25.5], fov: 44 }, // Olai stand
+  { progress: 3.45, pos: [0, 2.8, -16.5], target: [0, 2.6, -28.5], fov: 46 },
   { progress: 3.95, pos: [0, 3.0, -24.5], target: [0, 2.95, -31.5], fov: 46 }, // Family scrolls
   // 4: Our Story (Sunlit Courtyard)
   { progress: 4.05, pos: [0, 3.1, -39], target: [0, 2.9, -54], fov: 48 },

@@ -1,79 +1,122 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CELEBRATIONS, DIETARY_OPTIONS } from "@/lib/wedding-data";
-import { saveRsvpRecord, RsvpRecord } from "@/lib/store";
+import { validateRsvpInput } from "@/lib/rsvp-validation";
+import {
+  getGoogleSheetsConfig,
+  getMissingGoogleEnvVars,
+  upsertRsvpToGoogleSheets,
+} from "@/lib/google-sheets";
 
-const ALLOWED_EVENT_IDS = new Set(CELEBRATIONS.map((c) => c.id));
-const ALLOWED_DIETARY = new Set<string>(DIETARY_OPTIONS);
+export const runtime = "nodejs";
+
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS_PER_IP = 12;
+const ipHits = new Map<string, number[]>();
+const recentMobileSubmissions = new Map<string, number>();
+
+function getClientIp(req: NextRequest): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) {
+    return fwd.split(",")[0]?.trim() || "unknown";
+  }
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const cutoff = now - RATE_WINDOW_MS;
+  const recent = (ipHits.get(ip) || []).filter((ts) => ts > cutoff);
+  if (recent.length >= MAX_REQUESTS_PER_IP) {
+    ipHits.set(ip, recent);
+    return true;
+  }
+  recent.push(now);
+  ipHits.set(ip, recent);
+  return false;
+}
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const rawName = typeof body?.name === "string" ? body.name.trim() : "";
-    if (!rawName || rawName.length > 100) {
+    const clientIp = getClientIp(req);
+    if (isRateLimited(clientIp)) {
       return NextResponse.json(
-        { accepted: false, error: "Please share your name before sealing your reply." },
+        {
+          accepted: false,
+          error: "Too many RSVP attempts in a short time. Please wait a few minutes and try again.",
+        },
+        { status: 429 }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { accepted: false, error: "Invalid request payload. Please try again." },
         { status: 400 }
       );
     }
 
-    const attending = Boolean(body?.attending);
-    const guestCount = attending
-      ? Math.max(1, Math.min(8, Math.round(Number(body?.guestCount) || 1)))
-      : 0;
-
-    const events: string[] = attending && Array.isArray(body?.events)
-      ? Array.from(
-          new Set(
-            body.events
-              .filter((e: unknown): e is string => typeof e === "string")
-              .filter((e: string) => ALLOWED_EVENT_IDS.has(e))
-          )
-        )
-      : [];
-
-    const rawMeal = typeof body?.mealPreference === "string" ? body.mealPreference : "Vegetarian";
-    const mealPreference = ALLOWED_DIETARY.has(rawMeal) ? rawMeal : "Vegetarian";
-
-    const record: RsvpRecord = {
-      id: `rsvp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: rawName,
-      attending,
-      guestCount,
-      events,
-      mealPreference,
-      submittedAt: new Date().toISOString(),
-    };
-
-    let forwarded = false;
-    const webhookUrl = process.env.RSVP_WEBHOOK_URL;
-    if (webhookUrl) {
-      try {
-        const res = await fetch(webhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record),
-        });
-        forwarded = res.ok;
-      } catch {
-        forwarded = false;
-      }
+    const validation = validateRsvpInput(body);
+    if (!validation.ok) {
+      return NextResponse.json(
+        { accepted: false, error: validation.error, field: validation.field },
+        { status: 400 }
+      );
     }
 
-    if (!forwarded) {
-      await saveRsvpRecord(record);
+    const { data } = validation;
+
+    // Prevent rapid accidental double-clicks for the same mobile number within 5 seconds
+    const lastMobileTs = recentMobileSubmissions.get(data.mobileDigits) || 0;
+    if (Date.now() - lastMobileTs < 5000) {
+      return NextResponse.json(
+        {
+          accepted: false,
+          error: "Your RSVP was just submitted. Please wait a moment before updating again.",
+        },
+        { status: 429 }
+      );
     }
+
+    const config = getGoogleSheetsConfig();
+    if (!config) {
+      const missingVars = getMissingGoogleEnvVars();
+      console.error(
+        `[/api/rsvp] Google Sheets integration disabled — missing server env var(s): ${missingVars.join(", ")}`
+      );
+      return NextResponse.json(
+        {
+          accepted: false,
+          error:
+            process.env.NODE_ENV === "development"
+              ? `RSVP storage is not configured locally. Add ${missingVars.join(", ")} to .env.local and restart the dev server.`
+              : "RSVP storage is not configured on the server yet. Please contact the hosts directly.",
+          ...(process.env.NODE_ENV === "development" ? { missingEnv: missingVars } : {}),
+        },
+        { status: 503 }
+      );
+    }
+
+    const result = await upsertRsvpToGoogleSheets(data, config);
+    recentMobileSubmissions.set(data.mobileDigits, Date.now());
 
     return NextResponse.json({
       accepted: true,
-      id: record.id,
-      attending: record.attending,
-      guestCount: record.guestCount,
-      events: record.events,
+      id: result.rsvpId,
+      updated: result.action === "updated",
+      attending: data.attending,
+      guestCount: data.guestCount,
+      submittedAtIst: result.timestampIst,
     });
-  } catch {
+  } catch (err) {
+    console.error("[/api/rsvp] Failed to persist RSVP:", err instanceof Error ? err.message : "Unknown error");
     return NextResponse.json(
-      { accepted: false, error: "Unable to process your reply right now. Please try again." },
-      { status: 400 }
+      {
+        accepted: false,
+        error: "Unable to save your reply to Google Sheets right now. Please retry or message us on WhatsApp.",
+      },
+      { status: 502 }
     );
   }
 }

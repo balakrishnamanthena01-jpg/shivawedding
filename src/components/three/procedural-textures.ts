@@ -131,43 +131,6 @@ export function getGopuramTierTexture(): THREE.CanvasTexture {
   );
 }
 
-export function getOlaiTexture(): THREE.CanvasTexture {
-  return cached("olai-leaf", () => {
-    const c = document.createElement("canvas");
-    c.width = 1024;
-    c.height = 256;
-    const ctx = c.getContext("2d")!;
-
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "#b98f58");
-    grad.addColorStop(0.5, "#d8b47b");
-    grad.addColorStop(1, "#a87e49");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1024, 256);
-
-    // Horizontal palm fiber lines
-    for (let y = 6; y < 256; y += 5) {
-      ctx.fillStyle = y % 10 === 0 ? "rgba(70, 42, 16, 0.14)" : "rgba(255, 235, 195, 0.1)";
-      ctx.fillRect(0, y, 1024, 1);
-    }
-
-    // Binding holes
-    ctx.fillStyle = "#2b160b";
-    ctx.beginPath();
-    ctx.arc(96, 128, 11, 0, Math.PI * 2);
-    ctx.arc(928, 128, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Etched dark ink text
-    ctx.fillStyle = "#2b160b";
-    ctx.textAlign = "center";
-    ctx.font = "italic 36px Georgia, serif";
-    ctx.fillText("Sreerasthu · Shubhamasthu · Kalyamasthu", 512, 114);
-    ctx.fillText("We solicit your gracious presence", 512, 166);
-    return c;
-  });
-}
-
 export function getFamilyScrollTexture(side: "groom" | "bride"): THREE.CanvasTexture {
   return cached(`family-scroll-${side}`, () => {
     const c = document.createElement("canvas");
@@ -232,7 +195,7 @@ export function getFamilyScrollTexture(side: "groom" | "bride"): THREE.CanvasTex
     ctx.font = "italic 23px Georgia, serif";
     ctx.fillStyle = "#f3e3c2";
     if (side === "groom") {
-      ctx.fillText("Late Sri M. Kishayya & Varalaxmi", 384, 705);
+      ctx.fillText("Late Sri M. Krishtayya & Varalaxmi", 384, 705);
       ctx.fillText("Poloju Varalaxmi-Charana Charyulu", 384, 745);
       ctx.fillText("Manthena Mallikharjun Chary", 384, 795);
       ctx.fillText("With best compliments from Near & Dear", 384, 835);
