@@ -11,7 +11,7 @@ const SITE_URL = "https://shivashankarwedstejashwini.vercel.app";
 const SITE_TITLE = "Shivashankar & Tejashwini | Wedding Invitation";
 const SITE_DESCRIPTION =
   "Together with our families, we invite you to celebrate the wedding of Shivashankar & Tejashwini on 12 December 2026 at 08:47 AM in Karimnagar.";
-const OG_IMAGE_URL = `${SITE_URL}/og-wedding.png`;
+const OG_IMAGE_PATH = "/og-wedding.jpg";
 const OG_IMAGE_ALT = "Shivashankar and Tejashwini Traditional South Indian Wedding Invitation";
 
 export const metadata: Metadata = {
@@ -30,11 +30,11 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: OG_IMAGE_URL,
-        width: 1734,
-        height: 907,
+        url: OG_IMAGE_PATH,
+        width: 1200,
+        height: 630,
         alt: OG_IMAGE_ALT,
-        type: "image/png",
+        type: "image/jpeg",
       },
     ],
   },
@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: OG_IMAGE_URL,
-        width: 1734,
-        height: 907,
+        url: OG_IMAGE_PATH,
+        width: 1200,
+        height: 630,
         alt: OG_IMAGE_ALT,
       },
     ],
