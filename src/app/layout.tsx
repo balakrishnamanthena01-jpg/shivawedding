@@ -7,10 +7,50 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const SITE_URL = "https://shivashankarwedstejashwini.vercel.app";
+const SITE_TITLE = "Shivashankar & Tejashwini | Wedding Invitation";
+const SITE_DESCRIPTION =
+  "Together with our families, we invite you to celebrate the wedding of Shivashankar & Tejashwini on 12 December 2026 at 08:47 AM in Karimnagar.";
+const OG_IMAGE_URL = `${SITE_URL}/og-wedding.png`;
+const OG_IMAGE_ALT = "Shivashankar and Tejashwini Traditional South Indian Wedding Invitation";
+
 export const metadata: Metadata = {
-  title: "Shivashankar & Tejashwini — Wedding Invitation",
-  description:
-    "We solicit your gracious presence at the wedding ceremony of Chi. Shivashankar Chary and Chi. La. Sow. Tejashwini on Saturday, 12th December 2026 at 08:47 AM in Karimnagar.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
+  openGraph: {
+    type: "website",
+    url: `${SITE_URL}/`,
+    siteName: "Shivashankar & Tejashwini Wedding",
+    locale: "en_IN",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1734,
+        height: 907,
+        alt: OG_IMAGE_ALT,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1734,
+        height: 907,
+        alt: OG_IMAGE_ALT,
+      },
+    ],
+  },
 };
 
 export default function RootLayout({
